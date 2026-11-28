@@ -188,14 +188,6 @@ REMOVED_AT_44: Final = ("hosts", "children", "recovery")
 """The keys of the records state that version 44 dropped."""
 
 
-def without_removed_records_keys(state: JsonValue) -> JsonValue:
-    """``state``, a core state, with the records state of version 44; the very object when it holds none."""
-    records = _object(state).get("records")
-    if not isinstance(records, dict) or not any(key in records for key in REMOVED_AT_44):
-        return state
-    return _object(state) | {"records": records_at_44(records)}
-
-
 def records_at_44(records: JsonObject) -> JsonObject:
     """The records state ``records`` of version 43 as version 44 holds it (see `_v43_to_v44`)."""
     epoch = _object(records.get("recovery")).get("epoch")
@@ -219,11 +211,7 @@ def _v44_to_v45(envelope: JsonObject) -> JsonObject:
 
 
 def without_downtime_credit(value: JsonValue, run_deadline: float | None = None) -> JsonValue:
-    """``value`` with every wait's ``downtime_credit`` removed (folded into its deadline).
-
-    The tolerant read of data written at version 44 (`_step_log`) calls it with no run deadline:
-    that credit is always 0.
-    """
+    """``value`` with every wait's ``downtime_credit`` removed (folded into its deadline)."""
     if isinstance(value, list):
         return [without_downtime_credit(item, run_deadline) for item in value]
     if not isinstance(value, dict):
