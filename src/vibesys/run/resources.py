@@ -311,6 +311,7 @@ def open_run_resources(  # noqa: C901, PLR0912, PLR0913, PLR0915  # lint-waiver:
                 image=environment.backend_image,
                 clock=clock,
                 events=CoreGpuContentionEvents(integration.events),
+                container_memory_cap=config.backend.container_memory_cap,
             )
             model_name = resolve_model(config, resolve_provider(config, request.cli_provider))
         with boot_trace.span("execution_record"):
