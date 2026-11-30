@@ -100,6 +100,7 @@ class RocmBackend:
         launcher: PipedProcessLauncher,
         clock: Clock,
         events: object | None = None,
+        container_memory_cap: bool = True,
     ) -> None:
         """Configure ROCm execution with its log directory and image override."""
         del clock  # nothing this backend records carries a timestamp
@@ -108,7 +109,7 @@ class RocmBackend:
         self._lprint = log or print
         self.image = image or DEFAULT_IMAGE
         self._docker = docker
-        self._memory = ContainerMemoryCap(docker)
+        self._memory = ContainerMemoryCap(docker, enabled=container_memory_cap)
         self._threads = threads
         self._launcher = launcher
         # No per-device auto-selection yet; pinning is via HIP_VISIBLE_DEVICES.

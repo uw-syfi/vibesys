@@ -446,6 +446,22 @@ A run takes its backend from the task, never from the CLI's default:
   are given. Every bundled example declares its backends
   (`tests/examples/test_example_registry.py`).
 
+### Container memory cap
+
+Every backend caps each Docker container below the host's memory (`docker run
+--memory` and `--memory-swap`, the host's `MemTotal` less a reserve), so a
+runaway process is killed inside its container instead of starving the host. A
+host whose `docker` sets container memory itself, such as a site wrapper that
+refuses `--memory`, turns the cap off in `agent.toml`:
+
+```toml
+[backend]
+container_memory_cap = false
+```
+
+The setting is host policy: it is not recorded with the run, and a resumed run
+reads it from the current `agent.toml`.
+
 
 
 ## Task Layout Only

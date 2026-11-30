@@ -104,6 +104,7 @@ def open_reader_resources(
         image=environment.backend_image,
         clock=clock,
         events=CoreGpuContentionEvents(integration.events),
+        container_memory_cap=config.backend.container_memory_cap,
     )
     evaluator_source = (
         None
