@@ -130,7 +130,9 @@ sim_smoke_slow = ["libs/vs-core/tests"]
 # loadgroup keeps each xdist_group (shared native-build fixtures, shared worlds)
 # on one worker, locally as in CI.
 addopts = "-ra -p no:tach --import-mode=importlib --dist loadgroup --maxschedchunk=1 --max-worker-restart=0 --cov -m 'not native_build'"
-pythonpath = [".", "packaging", "libs/vs-sim/pytest_plugin"]
+# The fpga-hls evaluator is a standalone package staged beside tasks, not an installed
+# distribution; its tests import it from its source directory.
+pythonpath = [".", "packaging", "libs/vs-sim/pytest_plugin", "resources/evaluators/fpga-hls"]
 # The vs-sim plugin's default real tiers, vibesys-evaluator's local sample with the real loadgen,
 # and the setup skill's version helper, a POSIX sh program its tests run under each real shell.
 sim_real_tiers = ["tests/e2e", "tests/slurm_cluster", "tests/minimal_container", "sdk/vibesys-evaluator/python/tests/e2e", "skills/search/setup/tests"]
@@ -497,6 +499,8 @@ root = [
     "libs/vs-proto/src", "libs/vs-runlog/src",
     "sdk/vs-bench/src",
     "sdk/vibesys-evaluator/python/src",
+    # Standalone evaluator package; see the pytest pythonpath entry.
+    "resources/evaluators/fpga-hls",
 ]
 
 [tool.ty.rules]
@@ -513,6 +517,7 @@ exclude = ["libs/vs-proto/src/vs_proto/_generated", "sdk/vibesys-evaluator/pytho
 include = [
     "src",
     "tests",
+    "resources/evaluators/fpga-hls",
     "libs/vs-evaluator-protocol/src",
     "libs/vs-evaluator-protocol/tests",
     "libs/vs-decode/src",

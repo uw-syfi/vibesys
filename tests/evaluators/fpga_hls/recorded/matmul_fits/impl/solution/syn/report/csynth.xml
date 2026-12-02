@@ -1,0 +1,576 @@
+<profile>
+    <ReportVersion>
+        <Version>2026.2</Version>
+    </ReportVersion>
+    <UserAssignments>
+        <unit>ns</unit>
+        <ProductFamily>artix7</ProductFamily>
+        <Part>xc7a35t-cpg236-1</Part>
+        <TopModelName>matmul</TopModelName>
+        <TargetClockPeriod>10.00</TargetClockPeriod>
+        <ClockUncertainty>2.70</ClockUncertainty>
+    </UserAssignments>
+    <PerformanceEstimates>
+        <PipelineType>loop auto-rewind stp (delay=3 cycle(s))</PipelineType>
+        <SummaryOfTimingAnalysis>
+            <unit>ns</unit>
+            <EstimatedClockPeriod>6.896</EstimatedClockPeriod>
+        </SummaryOfTimingAnalysis>
+        <SummaryOfOverallLatency>
+            <unit>clock cycles</unit>
+            <Best-caseLatency>4101</Best-caseLatency>
+            <Average-caseLatency>4101</Average-caseLatency>
+            <Worst-caseLatency>4101</Worst-caseLatency>
+            <Best-caseRealTimeLatency>41.010 us</Best-caseRealTimeLatency>
+            <Average-caseRealTimeLatency>41.010 us</Average-caseRealTimeLatency>
+            <Worst-caseRealTimeLatency>41.010 us</Worst-caseRealTimeLatency>
+            <Interval-min>4099</Interval-min>
+            <Interval-max>4099</Interval-max>
+            <PerformancePragma>-</PerformancePragma>
+        </SummaryOfOverallLatency>
+        <SummaryOfLoopLatency>
+            <row_col_prod>
+                <Slack>7.30</Slack>
+                <TripCount>4096</TripCount>
+                <isPerfectNested>0</isPerfectNested>
+                <Latency>4099</Latency>
+                <AbsoluteTimeLatency>40990</AbsoluteTimeLatency>
+                <PipelineII>1</PipelineII>
+                <PipelineDepth>5</PipelineDepth>
+                <PerformancePragma>-</PerformancePragma>
+                <InstanceList/>
+            </row_col_prod>
+        </SummaryOfLoopLatency>
+        <SummaryOfViolations>
+            <IssueType>-</IssueType>
+            <ViolationType>-</ViolationType>
+            <SourceLocation>@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:6</SourceLocation>
+            <SummaryOfLoopViolations>
+                <row_col_prod>
+                    <Name>row_col_prod</Name>
+                    <IssueType>-</IssueType>
+                    <ViolationType>-</ViolationType>
+                    <SourceLocation>@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:8</SourceLocation>
+                </row_col_prod>
+            </SummaryOfLoopViolations>
+        </SummaryOfViolations>
+    </PerformanceEstimates>
+    <AreaEstimates>
+        <Resources>
+            <DSP>3</DSP>
+            <FF>548</FF>
+            <LUT>545</LUT>
+            <BRAM_18K>0</BRAM_18K>
+            <URAM>0</URAM>
+        </Resources>
+        <AvailableResources>
+            <BRAM_18K>100</BRAM_18K>
+            <DSP>90</DSP>
+            <FF>41600</FF>
+            <LUT>20800</LUT>
+            <URAM>0</URAM>
+        </AvailableResources>
+    </AreaEstimates>
+    <InterfaceSummary>
+        <RtlPorts>
+            <name>ap_clk</name>
+            <Object>matmul</Object>
+            <Type>return value</Type>
+            <Scope/>
+            <IOProtocol>ap_ctrl_hs</IOProtocol>
+            <IOConfig/>
+            <Dir>in</Dir>
+            <Bits>1</Bits>
+            <Attribute>control</Attribute>
+            <IsVector>0</IsVector>
+        </RtlPorts>
+        <RtlPorts>
+            <name>ap_rst</name>
+            <Object>matmul</Object>
+            <Type>return value</Type>
+            <Scope/>
+            <IOProtocol>ap_ctrl_hs</IOProtocol>
+            <IOConfig/>
+            <Dir>in</Dir>
+            <Bits>1</Bits>
+            <Attribute>control</Attribute>
+            <IsVector>0</IsVector>
+        </RtlPorts>
+        <RtlPorts>
+            <name>ap_start</name>
+            <Object>matmul</Object>
+            <Type>return value</Type>
+            <Scope/>
+            <IOProtocol>ap_ctrl_hs</IOProtocol>
+            <IOConfig/>
+            <Dir>in</Dir>
+            <Bits>1</Bits>
+            <Attribute>control</Attribute>
+            <IsVector>0</IsVector>
+        </RtlPorts>
+        <RtlPorts>
+            <name>ap_done</name>
+            <Object>matmul</Object>
+            <Type>return value</Type>
+            <Scope/>
+            <IOProtocol>ap_ctrl_hs</IOProtocol>
+            <IOConfig/>
+            <Dir>out</Dir>
+            <Bits>1</Bits>
+            <Attribute>control</Attribute>
+            <IsVector>0</IsVector>
+        </RtlPorts>
+        <RtlPorts>
+            <name>ap_idle</name>
+            <Object>matmul</Object>
+            <Type>return value</Type>
+            <Scope/>
+            <IOProtocol>ap_ctrl_hs</IOProtocol>
+            <IOConfig/>
+            <Dir>out</Dir>
+            <Bits>1</Bits>
+            <Attribute>control</Attribute>
+            <IsVector>0</IsVector>
+        </RtlPorts>
+        <RtlPorts>
+            <name>ap_ready</name>
+            <Object>matmul</Object>
+            <Type>return value</Type>
+            <Scope/>
+            <IOProtocol>ap_ctrl_hs</IOProtocol>
+            <IOConfig/>
+            <Dir>out</Dir>
+            <Bits>1</Bits>
+            <Attribute>control</Attribute>
+            <IsVector>0</IsVector>
+        </RtlPorts>
+        <RtlPorts>
+            <name>A_address0</name>
+            <Object>A</Object>
+            <Type>array</Type>
+            <Scope/>
+            <IOProtocol>ap_memory</IOProtocol>
+            <IOConfig/>
+            <Dir>out</Dir>
+            <Bits>8</Bits>
+            <Attribute>address</Attribute>
+            <IsVector>1</IsVector>
+            <CType>int</CType>
+        </RtlPorts>
+        <RtlPorts>
+            <name>A_ce0</name>
+            <Object>A</Object>
+            <Type>array</Type>
+            <Scope/>
+            <IOProtocol>ap_memory</IOProtocol>
+            <IOConfig/>
+            <Dir>out</Dir>
+            <Bits>1</Bits>
+            <Attribute>control</Attribute>
+            <IsVector>0</IsVector>
+            <CType>int</CType>
+        </RtlPorts>
+        <RtlPorts>
+            <name>A_q0</name>
+            <Object>A</Object>
+            <Type>array</Type>
+            <Scope/>
+            <IOProtocol>ap_memory</IOProtocol>
+            <IOConfig/>
+            <Dir>in</Dir>
+            <Bits>32</Bits>
+            <Attribute>data</Attribute>
+            <IsVector>1</IsVector>
+            <CType>int</CType>
+        </RtlPorts>
+        <RtlPorts>
+            <name>B_address0</name>
+            <Object>B</Object>
+            <Type>array</Type>
+            <Scope/>
+            <IOProtocol>ap_memory</IOProtocol>
+            <IOConfig/>
+            <Dir>out</Dir>
+            <Bits>8</Bits>
+            <Attribute>address</Attribute>
+            <IsVector>1</IsVector>
+            <CType>int</CType>
+        </RtlPorts>
+        <RtlPorts>
+            <name>B_ce0</name>
+            <Object>B</Object>
+            <Type>array</Type>
+            <Scope/>
+            <IOProtocol>ap_memory</IOProtocol>
+            <IOConfig/>
+            <Dir>out</Dir>
+            <Bits>1</Bits>
+            <Attribute>control</Attribute>
+            <IsVector>0</IsVector>
+            <CType>int</CType>
+        </RtlPorts>
+        <RtlPorts>
+            <name>B_q0</name>
+            <Object>B</Object>
+            <Type>array</Type>
+            <Scope/>
+            <IOProtocol>ap_memory</IOProtocol>
+            <IOConfig/>
+            <Dir>in</Dir>
+            <Bits>32</Bits>
+            <Attribute>data</Attribute>
+            <IsVector>1</IsVector>
+            <CType>int</CType>
+        </RtlPorts>
+        <RtlPorts>
+            <name>C_address0</name>
+            <Object>C</Object>
+            <Type>array</Type>
+            <Scope/>
+            <IOProtocol>ap_memory</IOProtocol>
+            <IOConfig/>
+            <Dir>out</Dir>
+            <Bits>8</Bits>
+            <Attribute>address</Attribute>
+            <IsVector>1</IsVector>
+            <CType>int</CType>
+        </RtlPorts>
+        <RtlPorts>
+            <name>C_ce0</name>
+            <Object>C</Object>
+            <Type>array</Type>
+            <Scope/>
+            <IOProtocol>ap_memory</IOProtocol>
+            <IOConfig/>
+            <Dir>out</Dir>
+            <Bits>1</Bits>
+            <Attribute>control</Attribute>
+            <IsVector>0</IsVector>
+            <CType>int</CType>
+        </RtlPorts>
+        <RtlPorts>
+            <name>C_we0</name>
+            <Object>C</Object>
+            <Type>array</Type>
+            <Scope/>
+            <IOProtocol>ap_memory</IOProtocol>
+            <IOConfig/>
+            <Dir>out</Dir>
+            <Bits>1</Bits>
+            <Attribute>control</Attribute>
+            <IsVector>0</IsVector>
+            <CType>int</CType>
+        </RtlPorts>
+        <RtlPorts>
+            <name>C_d0</name>
+            <Object>C</Object>
+            <Type>array</Type>
+            <Scope/>
+            <IOProtocol>ap_memory</IOProtocol>
+            <IOConfig/>
+            <Dir>out</Dir>
+            <Bits>32</Bits>
+            <Attribute>data</Attribute>
+            <IsVector>1</IsVector>
+            <CType>int</CType>
+        </RtlPorts>
+    </InterfaceSummary>
+    <RTLDesignHierarchy>
+        <TopModule MAX_DEPTH="2">
+            <ModuleName>matmul</ModuleName>
+            <BindInstances>select_ln6_fu_215_p3 xor_ln6_fu_223_p2 and_ln6_fu_229_p2 empty_fu_235_p3 i_3_fu_243_p2 empty_5_fu_253_p2 k_mid2_fu_259_p3 acc_mid2_fu_392_p3 empty_7_fu_271_p3 j_3_fu_279_p2 add_ln15_fu_297_p2 add_ln13_fu_307_p2 add_ln13_1_fu_326_p2 mul_32s_32s_32_2_1_U1 acc_3_fu_403_p2 k_3_fu_337_p2 icmp_ln11_fu_343_p2 add_ln6_1_fu_186_p2 add_ln8_1_fu_349_p2 select_ln8_fu_355_p3 icmp_ln8_fu_363_p2 icmp_ln6_fu_192_p2</BindInstances>
+        </TopModule>
+    </RTLDesignHierarchy>
+    <ModuleInformation>
+        <Module>
+            <Name>matmul</Name>
+            <Loops>
+                <row_col_prod/>
+            </Loops>
+            <PerformanceEstimates>
+                <SummaryOfTimingAnalysis>
+                    <TargetClockPeriod>10.00</TargetClockPeriod>
+                    <ClockUncertainty>2.70</ClockUncertainty>
+                    <EstimatedClockPeriod>6.896</EstimatedClockPeriod>
+                </SummaryOfTimingAnalysis>
+                <SummaryOfOverallLatency>
+                    <Best-caseLatency>4101</Best-caseLatency>
+                    <Average-caseLatency>4101</Average-caseLatency>
+                    <Worst-caseLatency>4101</Worst-caseLatency>
+                    <Best-caseRealTimeLatency>41.010 us</Best-caseRealTimeLatency>
+                    <Average-caseRealTimeLatency>41.010 us</Average-caseRealTimeLatency>
+                    <Worst-caseRealTimeLatency>41.010 us</Worst-caseRealTimeLatency>
+                    <PipelineInitiationInterval>4099</PipelineInitiationInterval>
+                    <PipelineType>loop auto-rewind stp (delay=3 cycle(s))</PipelineType>
+                    <PerformancePragma>-</PerformancePragma>
+                </SummaryOfOverallLatency>
+                <SummaryOfLoopLatency>
+                    <row_col_prod>
+                        <Name>row_col_prod</Name>
+                        <Slack>7.30</Slack>
+                        <TripCount>4096</TripCount>
+                        <isPerfectNested>0</isPerfectNested>
+                        <Latency>4099</Latency>
+                        <AbsoluteTimeLatency>40.990 us</AbsoluteTimeLatency>
+                        <PipelineII>1</PipelineII>
+                        <PipelineDepth>5</PipelineDepth>
+                        <PipelineType>yes</PipelineType>
+                        <PerformancePragma>-</PerformancePragma>
+                        <InstanceList/>
+                    </row_col_prod>
+                </SummaryOfLoopLatency>
+                <SummaryOfViolations>
+                    <IssueType>-</IssueType>
+                    <ViolationType>-</ViolationType>
+                    <SourceLocation>@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:6</SourceLocation>
+                    <SummaryOfLoopViolations>
+                        <row_col_prod>
+                            <Name>row_col_prod</Name>
+                            <IssueType>-</IssueType>
+                            <ViolationType>-</ViolationType>
+                            <SourceLocation>@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:8</SourceLocation>
+                        </row_col_prod>
+                    </SummaryOfLoopViolations>
+                </SummaryOfViolations>
+            </PerformanceEstimates>
+            <AreaEstimates>
+                <Resources>
+                    <DSP>3</DSP>
+                    <AVAIL_DSP>90</AVAIL_DSP>
+                    <UTIL_DSP>3</UTIL_DSP>
+                    <FF>548</FF>
+                    <AVAIL_FF>41600</AVAIL_FF>
+                    <UTIL_FF>1</UTIL_FF>
+                    <LUT>545</LUT>
+                    <AVAIL_LUT>20800</AVAIL_LUT>
+                    <UTIL_LUT>2</UTIL_LUT>
+                    <BRAM_18K>0</BRAM_18K>
+                    <AVAIL_BRAM>100</AVAIL_BRAM>
+                    <UTIL_BRAM>0</UTIL_BRAM>
+                    <URAM>0</URAM>
+                    <AVAIL_URAM>0</AVAIL_URAM>
+                    <UTIL_URAM>0</UTIL_URAM>
+                </Resources>
+            </AreaEstimates>
+            <BindNodes>
+                <BindNode BINDTYPE="op" BRAM="0" BUNDLEDNAME="" CE_REG="" DISPNAME="bind_op select" DSP="0" ID="" IMPL="auto_sel" LATENCY="0" LOOP="row_col_prod" OPTYPE="select" PRAGMA="" RTLNAME="select_ln6_fu_215_p3" SOURCE="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:6" STORAGESUBTYPE="" URAM="0" VARIABLE="select_ln6" VISIBLE="false"/>
+                <BindNode BINDTYPE="op" BRAM="0" BUNDLEDNAME="" CE_REG="" DISPNAME="bind_op xor" DSP="0" ID="" IMPL="auto" LATENCY="0" LOOP="row_col_prod" OPTYPE="xor" PRAGMA="" RTLNAME="xor_ln6_fu_223_p2" SOURCE="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:6" STORAGESUBTYPE="" URAM="0" VARIABLE="xor_ln6" VISIBLE="false"/>
+                <BindNode BINDTYPE="op" BRAM="0" BUNDLEDNAME="" CE_REG="" DISPNAME="bind_op and" DSP="0" ID="" IMPL="auto" LATENCY="0" LOOP="row_col_prod" OPTYPE="and" PRAGMA="" RTLNAME="and_ln6_fu_229_p2" SOURCE="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:6" STORAGESUBTYPE="" URAM="0" VARIABLE="and_ln6" VISIBLE="false"/>
+                <BindNode BINDTYPE="op" BRAM="0" BUNDLEDNAME="" CE_REG="" DISPNAME="bind_op select" DSP="0" ID="" IMPL="auto_sel" LATENCY="0" LOOP="row_col_prod" OPTYPE="select" PRAGMA="" RTLNAME="empty_fu_235_p3" SOURCE="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:8" STORAGESUBTYPE="" URAM="0" VARIABLE="empty" VISIBLE="false"/>
+                <BindNode BINDTYPE="op" BRAM="0" BUNDLEDNAME="" CE_REG="" DISPNAME="bind_op add" DSP="0" ID="" IMPL="fabric" LATENCY="0" LOOP="row_col_prod" OPTYPE="add" PRAGMA="" RTLNAME="i_3_fu_243_p2" SOURCE="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:6" STORAGESUBTYPE="" URAM="0" VARIABLE="i_3" VISIBLE="true"/>
+                <BindNode BINDTYPE="op" BRAM="0" BUNDLEDNAME="" CE_REG="" DISPNAME="bind_op or" DSP="0" ID="" IMPL="auto" LATENCY="0" LOOP="row_col_prod" OPTYPE="or" PRAGMA="" RTLNAME="empty_5_fu_253_p2" SOURCE="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:6" STORAGESUBTYPE="" URAM="0" VARIABLE="empty_5" VISIBLE="false"/>
+                <BindNode BINDTYPE="op" BRAM="0" BUNDLEDNAME="" CE_REG="" DISPNAME="bind_op select" DSP="0" ID="" IMPL="auto_sel" LATENCY="0" LOOP="row_col_prod" OPTYPE="select" PRAGMA="" RTLNAME="k_mid2_fu_259_p3" SOURCE="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:6" STORAGESUBTYPE="" URAM="0" VARIABLE="k_mid2" VISIBLE="false"/>
+                <BindNode BINDTYPE="op" BRAM="0" BUNDLEDNAME="" CE_REG="" DISPNAME="bind_op select" DSP="0" ID="" IMPL="auto_sel" LATENCY="0" LOOP="row_col_prod" OPTYPE="select" PRAGMA="" RTLNAME="acc_mid2_fu_392_p3" SOURCE="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:6" STORAGESUBTYPE="" URAM="0" VARIABLE="acc_mid2" VISIBLE="false"/>
+                <BindNode BINDTYPE="op" BRAM="0" BUNDLEDNAME="" CE_REG="" DISPNAME="bind_op select" DSP="0" ID="" IMPL="auto_sel" LATENCY="0" LOOP="row_col_prod" OPTYPE="select" PRAGMA="" RTLNAME="empty_7_fu_271_p3" SOURCE="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:6" STORAGESUBTYPE="" URAM="0" VARIABLE="empty_7" VISIBLE="false"/>
+                <BindNode BINDTYPE="op" BRAM="0" BUNDLEDNAME="" CE_REG="" DISPNAME="bind_op add" DSP="0" ID="" IMPL="fabric" LATENCY="0" LOOP="row_col_prod" OPTYPE="add" PRAGMA="" RTLNAME="j_3_fu_279_p2" SOURCE="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:8" STORAGESUBTYPE="" URAM="0" VARIABLE="j_3" VISIBLE="true"/>
+                <BindNode BINDTYPE="op" BRAM="0" BUNDLEDNAME="" CE_REG="" DISPNAME="bind_op add" DSP="0" ID="" IMPL="fabric" LATENCY="0" LOOP="row_col_prod" OPTYPE="add" PRAGMA="" RTLNAME="add_ln15_fu_297_p2" SOURCE="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:15" STORAGESUBTYPE="" URAM="0" VARIABLE="add_ln15" VISIBLE="true"/>
+                <BindNode BINDTYPE="op" BRAM="0" BUNDLEDNAME="" CE_REG="" DISPNAME="bind_op add" DSP="0" ID="" IMPL="fabric" LATENCY="0" LOOP="row_col_prod" OPTYPE="add" PRAGMA="" RTLNAME="add_ln13_fu_307_p2" SOURCE="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:13" STORAGESUBTYPE="" URAM="0" VARIABLE="add_ln13" VISIBLE="true"/>
+                <BindNode BINDTYPE="op" BRAM="0" BUNDLEDNAME="" CE_REG="" DISPNAME="bind_op add" DSP="0" ID="" IMPL="fabric" LATENCY="0" LOOP="row_col_prod" OPTYPE="add" PRAGMA="" RTLNAME="add_ln13_1_fu_326_p2" SOURCE="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:13" STORAGESUBTYPE="" URAM="0" VARIABLE="add_ln13_1" VISIBLE="true"/>
+                <BindNode BINDTYPE="op" BRAM="0" BUNDLEDNAME="" CE_REG="" DISPNAME="bind_op mul" DSP="3" ID="" IMPL="auto" LATENCY="1" LOOP="row_col_prod" OPTYPE="mul" PRAGMA="" RTLNAME="mul_32s_32s_32_2_1_U1" SOURCE="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:13" STORAGESUBTYPE="" URAM="0" VARIABLE="mul_ln13" VISIBLE="true"/>
+                <BindNode BINDTYPE="op" BRAM="0" BUNDLEDNAME="" CE_REG="" DISPNAME="bind_op add" DSP="0" ID="" IMPL="fabric" LATENCY="0" LOOP="row_col_prod" OPTYPE="add" PRAGMA="" RTLNAME="acc_3_fu_403_p2" SOURCE="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:13" STORAGESUBTYPE="" URAM="0" VARIABLE="acc_3" VISIBLE="true"/>
+                <BindNode BINDTYPE="op" BRAM="0" BUNDLEDNAME="" CE_REG="" DISPNAME="bind_op add" DSP="0" ID="" IMPL="fabric" LATENCY="0" LOOP="row_col_prod" OPTYPE="add" PRAGMA="" RTLNAME="k_3_fu_337_p2" SOURCE="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:11" STORAGESUBTYPE="" URAM="0" VARIABLE="k_3" VISIBLE="true"/>
+                <BindNode BINDTYPE="op" BRAM="0" BUNDLEDNAME="" CE_REG="" DISPNAME="bind_op seteq" DSP="0" ID="" IMPL="auto" LATENCY="0" LOOP="row_col_prod" OPTYPE="seteq" PRAGMA="" RTLNAME="icmp_ln11_fu_343_p2" SOURCE="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:11" STORAGESUBTYPE="" URAM="0" VARIABLE="icmp_ln11" VISIBLE="false"/>
+                <BindNode BINDTYPE="op" BRAM="0" BUNDLEDNAME="" CE_REG="" DISPNAME="bind_op add" DSP="0" ID="" IMPL="fabric" LATENCY="0" LOOP="row_col_prod" OPTYPE="add" PRAGMA="" RTLNAME="add_ln6_1_fu_186_p2" SOURCE="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:6" STORAGESUBTYPE="" URAM="0" VARIABLE="add_ln6_1" VISIBLE="true"/>
+                <BindNode BINDTYPE="op" BRAM="0" BUNDLEDNAME="" CE_REG="" DISPNAME="bind_op add" DSP="0" ID="" IMPL="fabric" LATENCY="0" LOOP="row_col_prod" OPTYPE="add" PRAGMA="" RTLNAME="add_ln8_1_fu_349_p2" SOURCE="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:8" STORAGESUBTYPE="" URAM="0" VARIABLE="add_ln8_1" VISIBLE="true"/>
+                <BindNode BINDTYPE="op" BRAM="0" BUNDLEDNAME="" CE_REG="" DISPNAME="bind_op select" DSP="0" ID="" IMPL="auto_sel" LATENCY="0" LOOP="row_col_prod" OPTYPE="select" PRAGMA="" RTLNAME="select_ln8_fu_355_p3" SOURCE="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:8" STORAGESUBTYPE="" URAM="0" VARIABLE="select_ln8" VISIBLE="false"/>
+                <BindNode BINDTYPE="op" BRAM="0" BUNDLEDNAME="" CE_REG="" DISPNAME="bind_op seteq" DSP="0" ID="" IMPL="auto" LATENCY="0" LOOP="row_col_prod" OPTYPE="seteq" PRAGMA="" RTLNAME="icmp_ln8_fu_363_p2" SOURCE="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:8" STORAGESUBTYPE="" URAM="0" VARIABLE="icmp_ln8" VISIBLE="false"/>
+                <BindNode BINDTYPE="op" BRAM="0" BUNDLEDNAME="" CE_REG="" DISPNAME="bind_op seteq" DSP="0" ID="" IMPL="auto" LATENCY="0" LOOP="row_col_prod" OPTYPE="seteq" PRAGMA="" RTLNAME="icmp_ln6_fu_192_p2" SOURCE="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:6" STORAGESUBTYPE="" URAM="0" VARIABLE="icmp_ln6" VISIBLE="false"/>
+            </BindNodes>
+        </Module>
+    </ModuleInformation>
+    <FIFOInformation/>
+    <UserConfigCommands>
+        <config_debug enable_verbose_report="2"/>
+        <config_interface m_axi_alignment_size="1"/>
+        <config_rtl auto_prefix="1"/>
+    </UserConfigCommands>
+    <Args>
+        <Arg ArgName="A" index="0" direction="in" srcType="int const *" srcSize="32">
+            <hwRefs>
+                <hwRef type="port" interface="A_address0" name="A_address0" usage="address" direction="out"/>
+                <hwRef type="port" interface="A_ce0" name="A_ce0" usage="control" direction="out"/>
+                <hwRef type="port" interface="A_q0" name="A_q0" usage="data" direction="in"/>
+            </hwRefs>
+        </Arg>
+        <Arg ArgName="B" index="1" direction="in" srcType="int const *" srcSize="32">
+            <hwRefs>
+                <hwRef type="port" interface="B_address0" name="B_address0" usage="address" direction="out"/>
+                <hwRef type="port" interface="B_ce0" name="B_ce0" usage="control" direction="out"/>
+                <hwRef type="port" interface="B_q0" name="B_q0" usage="data" direction="in"/>
+            </hwRefs>
+        </Arg>
+        <Arg ArgName="C" index="2" direction="out" srcType="int*" srcSize="32">
+            <hwRefs>
+                <hwRef type="port" interface="C_address0" name="C_address0" usage="address" direction="out"/>
+                <hwRef type="port" interface="C_ce0" name="C_ce0" usage="control" direction="out"/>
+                <hwRef type="port" interface="C_we0" name="C_we0" usage="control" direction="out"/>
+                <hwRef type="port" interface="C_d0" name="C_d0" usage="data" direction="out"/>
+            </hwRefs>
+        </Arg>
+    </Args>
+    <Interfaces>
+        <Interface InterfaceName="ap_clk" type="clock" busTypeName="clock" mode="slave">
+            <busParams>
+                <busParam busParamName="ASSOCIATED_RESET">ap_rst</busParam>
+            </busParams>
+            <portMaps>
+                <portMap portMapName="ap_clk">CLK</portMap>
+            </portMaps>
+            <ports>
+                <port>ap_clk</port>
+            </ports>
+        </Interface>
+        <Interface InterfaceName="ap_rst" type="reset" busTypeName="reset" mode="slave">
+            <busParams>
+                <busParam busParamName="POLARITY">ACTIVE_HIGH</busParam>
+            </busParams>
+            <portMaps>
+                <portMap portMapName="ap_rst">RST</portMap>
+            </portMaps>
+            <ports>
+                <port>ap_rst</port>
+            </ports>
+        </Interface>
+        <Interface InterfaceName="ap_ctrl" type="ap_ctrl" busTypeName="acc_handshake" mode="slave">
+            <portMaps>
+                <portMap portMapName="ap_start">start</portMap>
+                <portMap portMapName="ap_done">done</portMap>
+                <portMap portMapName="ap_idle">idle</portMap>
+                <portMap portMapName="ap_ready">ready</portMap>
+            </portMaps>
+            <ports>
+                <port>ap_done</port>
+                <port>ap_idle</port>
+                <port>ap_ready</port>
+                <port>ap_start</port>
+            </ports>
+        </Interface>
+        <Interface InterfaceName="A_address0" type="data" busTypeName="data" protocol="ap_memory" mode="master" dataWidth="8">
+            <portMaps>
+                <portMap portMapName="A_address0">DATA</portMap>
+            </portMaps>
+            <ports>
+                <port>A_address0</port>
+            </ports>
+            <constraints>
+                <constraint constraint_type="pragma interface" mode="ap_memory" register_option="0" argName="A"/>
+            </constraints>
+        </Interface>
+        <Interface InterfaceName="A_q0" type="data" busTypeName="data" protocol="ap_memory" mode="slave" dataWidth="32">
+            <portMaps>
+                <portMap portMapName="A_q0">DATA</portMap>
+            </portMaps>
+            <ports>
+                <port>A_q0</port>
+            </ports>
+            <constraints>
+                <constraint constraint_type="pragma interface" mode="ap_memory" register_option="0" argName="A"/>
+            </constraints>
+        </Interface>
+        <Interface InterfaceName="B_address0" type="data" busTypeName="data" protocol="ap_memory" mode="master" dataWidth="8">
+            <portMaps>
+                <portMap portMapName="B_address0">DATA</portMap>
+            </portMaps>
+            <ports>
+                <port>B_address0</port>
+            </ports>
+            <constraints>
+                <constraint constraint_type="pragma interface" mode="ap_memory" register_option="0" argName="B"/>
+            </constraints>
+        </Interface>
+        <Interface InterfaceName="B_q0" type="data" busTypeName="data" protocol="ap_memory" mode="slave" dataWidth="32">
+            <portMaps>
+                <portMap portMapName="B_q0">DATA</portMap>
+            </portMaps>
+            <ports>
+                <port>B_q0</port>
+            </ports>
+            <constraints>
+                <constraint constraint_type="pragma interface" mode="ap_memory" register_option="0" argName="B"/>
+            </constraints>
+        </Interface>
+        <Interface InterfaceName="C_address0" type="data" busTypeName="data" protocol="ap_memory" mode="master" dataWidth="8">
+            <portMaps>
+                <portMap portMapName="C_address0">DATA</portMap>
+            </portMaps>
+            <ports>
+                <port>C_address0</port>
+            </ports>
+            <constraints>
+                <constraint constraint_type="pragma interface" mode="ap_memory" register_option="0" argName="C"/>
+            </constraints>
+        </Interface>
+        <Interface InterfaceName="C_d0" type="data" busTypeName="data" protocol="ap_memory" mode="master" dataWidth="32">
+            <portMaps>
+                <portMap portMapName="C_d0">DATA</portMap>
+            </portMaps>
+            <ports>
+                <port>C_d0</port>
+            </ports>
+            <constraints>
+                <constraint constraint_type="pragma interface" mode="ap_memory" register_option="0" argName="C"/>
+            </constraints>
+        </Interface>
+    </Interfaces>
+    <ReportHWInterface>
+        <section name="HW Interfaces" level="0">
+            <item name="AP_MEMORY">
+                <table>
+                    <keys size="3">Port, Direction, Bitwidth</keys>
+                    <column name="A_address0">out, 8</column>
+                    <column name="A_q0">in, 32</column>
+                    <column name="B_address0">out, 8</column>
+                    <column name="B_q0">in, 32</column>
+                    <column name="C_address0">out, 8</column>
+                    <column name="C_d0">out, 32</column>
+                </table>
+            </item>
+            <item name="TOP LEVEL CONTROL">
+                <table>
+                    <keys size="3">Interface, Type, Ports</keys>
+                    <column name="ap_clk">clock, ap_clk</column>
+                    <column name="ap_rst">reset, ap_rst</column>
+                    <column name="ap_ctrl">ap_ctrl_hs, ap_done ap_idle ap_ready ap_start</column>
+                </table>
+            </item>
+        </section>
+    </ReportHWInterface>
+    <ReportSWInterface>
+        <section name="SW I/O Information" level="0">
+            <item name="Top Function Arguments">
+                <table>
+                    <keys size="3">Argument, Direction, Datatype</keys>
+                    <column name="A">in, int const *</column>
+                    <column name="B">in, int const *</column>
+                    <column name="C">out, int*</column>
+                </table>
+            </item>
+            <item name="SW-to-HW Mapping">
+                <table>
+                    <keys size="4">Argument, HW Interface, HW Type, HW Usage</keys>
+                    <column name="A">A_address0, port, offset</column>
+                    <column name="A">A_ce0, port, </column>
+                    <column name="A">A_q0, port, </column>
+                    <column name="B">B_address0, port, offset</column>
+                    <column name="B">B_ce0, port, </column>
+                    <column name="B">B_q0, port, </column>
+                    <column name="C">C_address0, port, offset</column>
+                    <column name="C">C_ce0, port, </column>
+                    <column name="C">C_we0, port, </column>
+                    <column name="C">C_d0, port, </column>
+                </table>
+            </item>
+        </section>
+    </ReportSWInterface>
+    <ResolutionUrl key="ZZZ">docs.amd.com/access/sources/dita/topic?Doc_Version=2026.2%20English&amp;url=ug1448-hls-guidance&amp;resourceid=ZZZ.html</ResolutionUrl>
+    <PragmaReport>
+        <Pragma type="pipeline" status="implemented" location="../../../../../Downloads/vibesys/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:12" parentFunction="matmul" variable="" isDirective="0" options="ii=1"/>
+        <Pragma type="loop_flatten" status="implemented" location="../../../../../Downloads/vibesys/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:11" parentFunction="matmul" variable="" isDirective="0" options=" "/>
+    </PragmaReport>
+    <AutoPragmaReport>
+        <AutoPragma type="loop_flatten" parentFunction="matmul" options=" " pragmaLocId="../../../../../Downloads/vibesys/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:11:0" pragmaLocOpt="matmul/prod" srcPragmaType="pipeline" srcPragmaLoc="../../../../../Downloads/vibesys/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:12" srcPragmaSource="source-pragma" srcPragmaSourceDesc="pipeline ../../../../../Downloads/vibesys/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:12" srcIsDirective="0" srcIsSlxDirective="0" srcIsCsimDirective="0" directiveIni="syn.directive.loop_flatten=matmul/prod  " loopName="prod" loopLoc="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:11:13"/>
+        <AutoPragma type="loop_tripcount" parentFunction="matmul" options="min=16 max=16 avg=16" pragmaLocId="../../../../../Downloads/vibesys/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:11:0" pragmaLocOpt="matmul/prod" srcTcl="loop tripcount auto inferring" srcPragmaType="" srcPragmaLoc="loop tripcount auto inferring" srcPragmaSource="config" srcPragmaSourceDesc="loop tripcount auto inferring" srcIsDirective="0" srcIsSlxDirective="0" srcIsCsimDirective="0" directiveIni="syn.directive.loop_tripcount=matmul/prod min=16 max=16 avg=16" loopName="prod" loopLoc="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:11:13"/>
+        <AutoPragma type="loop_tripcount" parentFunction="matmul" options="min=16 max=16 avg=16" pragmaLocId="../../../../../Downloads/vibesys/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:8:0" pragmaLocOpt="matmul/col" srcTcl="loop tripcount auto inferring" srcPragmaType="" srcPragmaLoc="loop tripcount auto inferring" srcPragmaSource="config" srcPragmaSourceDesc="loop tripcount auto inferring" srcIsDirective="0" srcIsSlxDirective="0" srcIsCsimDirective="0" directiveIni="syn.directive.loop_tripcount=matmul/col min=16 max=16 avg=16" loopName="col" loopLoc="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:8:9"/>
+        <AutoPragma type="loop_tripcount" parentFunction="matmul" options="min=16 max=16 avg=16" pragmaLocId="../../../../../Downloads/vibesys/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:6:0" pragmaLocOpt="matmul/row" srcTcl="loop tripcount auto inferring" srcPragmaType="" srcPragmaLoc="loop tripcount auto inferring" srcPragmaSource="config" srcPragmaSourceDesc="loop tripcount auto inferring" srcIsDirective="0" srcIsSlxDirective="0" srcIsCsimDirective="0" directiveIni="syn.directive.loop_tripcount=matmul/row min=16 max=16 avg=16" loopName="row" loopLoc="@REPO@/tests/evaluators/fpga_hls/designs/matmul_fits/kernel.cpp:6:5"/>
+    </AutoPragmaReport>
+</profile>

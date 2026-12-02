@@ -1,0 +1,1 @@
+{"top": "matmul", "testbench": "matmul_tb.cpp", "part": "xc7a35tcpg236-1", "clock_period_ns": 10, "plan": "measure", "expect": {"outcome": "feasible"}}

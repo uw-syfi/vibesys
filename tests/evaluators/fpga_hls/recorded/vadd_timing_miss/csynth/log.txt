@@ -1,0 +1,64 @@
+INFO: [HLS 200-1510] Running: open_project proj 
+WARNING: [HLS 200-2182] The 'proj' project will not automatically appear within Vitis IDE workspaces and is meant only for TCL batch use.  Please use open_component instead of open_project/open_solution to generate Vitis IDE compatible component files and directory structure.
+INFO: [HLS 200-10] Opening solution '@WORK@/vadd_timing_miss/proj'.
+INFO: [HLS 200-1510] Running: open_solution sol 
+INFO: [HLS 200-10] Opening solution '@WORK@/vadd_timing_miss/proj/sol'.
+INFO: [HLS 200-1611] Setting target device to 'xc7a35t-cpg236-1'
+INFO: [HLS 200-1510] Running: csynth_design 
+INFO: [HLS 200-111] Finished File checks and directory preparation: CPU user time: 0 seconds. CPU system time: 0 seconds. Elapsed time: 0.14 seconds; current allocated memory: 140.570 MB.
+INFO: [HLS 200-2191] C-Synthesis will use clang-16 as the compiler
+INFO: [HLS 200-10] Analyzing design file '@REPO@/tests/evaluators/fpga_hls/designs/vadd_timing_miss/kernel.cpp' ... 
+INFO: [HLS 200-111] Finished Source Code Analysis and Preprocessing: CPU user time: 0 seconds. CPU system time: 0 seconds. Elapsed time: 0.742 seconds; current allocated memory: 143.070 MB.
+INFO: [HLS 200-1995] There were 20 instructions in the design after the 'Compile/Link' phase of compilation. See the Design Size Report for more details (@WORK@/vadd_timing_miss/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 18 instructions in the design after the 'Unroll/Inline' phase of compilation. See the Design Size Report for more details (@WORK@/vadd_timing_miss/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 14 instructions in the design after the 'Unroll/Inline (step 2)' phase of compilation. See the Design Size Report for more details (@WORK@/vadd_timing_miss/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 13 instructions in the design after the 'Unroll/Inline (step 3)' phase of compilation. See the Design Size Report for more details (@WORK@/vadd_timing_miss/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 13 instructions in the design after the 'Unroll/Inline (step 4)' phase of compilation. See the Design Size Report for more details (@WORK@/vadd_timing_miss/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 13 instructions in the design after the 'Array/Struct' phase of compilation. See the Design Size Report for more details (@WORK@/vadd_timing_miss/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 13 instructions in the design after the 'Array/Struct (step 2)' phase of compilation. See the Design Size Report for more details (@WORK@/vadd_timing_miss/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 13 instructions in the design after the 'Array/Struct (step 3)' phase of compilation. See the Design Size Report for more details (@WORK@/vadd_timing_miss/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 13 instructions in the design after the 'Array/Struct (step 4)' phase of compilation. See the Design Size Report for more details (@WORK@/vadd_timing_miss/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 13 instructions in the design after the 'Array/Struct (step 5)' phase of compilation. See the Design Size Report for more details (@WORK@/vadd_timing_miss/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 13 instructions in the design after the 'Performance' phase of compilation. See the Design Size Report for more details (@WORK@/vadd_timing_miss/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 13 instructions in the design after the 'Performance (step 2)' phase of compilation. See the Design Size Report for more details (@WORK@/vadd_timing_miss/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 13 instructions in the design after the 'Performance (step 3)' phase of compilation. See the Design Size Report for more details (@WORK@/vadd_timing_miss/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 13 instructions in the design after the 'Performance (step 4)' phase of compilation. See the Design Size Report for more details (@WORK@/vadd_timing_miss/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 19 instructions in the design after the 'HW Transforms' phase of compilation. See the Design Size Report for more details (@WORK@/vadd_timing_miss/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 24 instructions in the design after the 'HW Transforms (step 2)' phase of compilation. See the Design Size Report for more details (@WORK@/vadd_timing_miss/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-111] Finished Compiling Optimization and Transform: CPU user time: 0 seconds. CPU system time: 0 seconds. Elapsed time: 7.573 seconds; current allocated memory: 145.738 MB.
+INFO: [HLS 200-111] Finished Checking Pragmas: CPU user time: 0 seconds. CPU system time: 0 seconds. Elapsed time: 0.003 seconds; current allocated memory: 145.738 MB.
+INFO: [HLS 200-10] Starting code transformations ...
+INFO: [HLS 200-111] Finished Standard Transforms: CPU user time: 0 seconds. CPU system time: 0 seconds. Elapsed time: 0.019 seconds; current allocated memory: 150.344 MB.
+INFO: [HLS 200-10] Checking synthesizability ...
+INFO: [HLS 200-111] Finished Checking Synthesizability: CPU user time: 0 seconds. CPU system time: 0 seconds. Elapsed time: 0.012 seconds; current allocated memory: 151.621 MB.
+INFO: [HLS 200-111] Finished Loop, function and other optimizations: CPU user time: 0 seconds. CPU system time: 0 seconds. Elapsed time: 0.041 seconds; current allocated memory: 172.285 MB.
+INFO: [HLS 200-111] Finished Architecture Synthesis: CPU user time: 0 seconds. CPU system time: 0 seconds. Elapsed time: 0.042 seconds; current allocated memory: 172.297 MB.
+INFO: [HLS 200-2255] Checking Wire Delay Status: Wire Delay Mode is ON
+INFO: [HLS 200-10] Starting hardware synthesis ...
+INFO: [HLS 200-10] Synthesizing 'vadd' ...
+INFO: [HLS 200-10] ----------------------------------------------------------------
+INFO: [HLS 200-42] -- Implementing module 'vadd' 
+INFO: [HLS 200-10] ----------------------------------------------------------------
+WARNING: [HLS 200-1015] Estimated delay Estimated delay (2.240ns)  of 'add' operation 32 bit ('add_ln8', @REPO@/tests/evaluators/fpga_hls/designs/vadd_timing_miss/kernel.cpp:8) exceeds the target cycle time (target cycle time: 1.500ns, clock uncertainty: 0.405ns, effective cycle time: 1.095ns).
+WARNING: [HLS 200-886] Cannot meet target clock period in 'icmp' operation 1 bit ('icmp_ln6', @REPO@/tests/evaluators/fpga_hls/designs/vadd_timing_miss/kernel.cpp:6) (combination delay: 1.946 ns) to honor II constraint (II=1) in region 'loop 'add''.
+WARNING: [HLS 200-887] Cannot meet target clock period from 'add' operation 6 bit ('i_3', @REPO@/tests/evaluators/fpga_hls/designs/vadd_timing_miss/kernel.cpp:6) to 'store' operation ('i_write_ln6', @REPO@/tests/evaluators/fpga_hls/designs/vadd_timing_miss/kernel.cpp:6) of variable 'i_3', @REPO@/tests/evaluators/fpga_hls/designs/vadd_timing_miss/kernel.cpp:6 6 bit on local variable 'i', @REPO@/tests/evaluators/fpga_hls/designs/vadd_timing_miss/kernel.cpp:6 (combination delay: 3.50622 ns) to honor II or Latency constraint in region 'add'.
+INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 3, loop 'add'
+WARNING: [HLS 200-871] Estimated clock period (5.402 ns) exceeds the target (target clock period: 1.500 ns, clock uncertainty: 0.405 ns, effective delay budget: 1.095 ns).
+WARNING: [HLS 200-1016] The critical path in module 'vadd' consists of the following:
+INFO: [HLS 200-111] Finished Scheduling: CPU user time: 0 seconds. CPU system time: 0 seconds. Elapsed time: 1.871 seconds; current allocated memory: 172.297 MB.
+INFO: [HLS 200-2250] Rewind delay = 1 for the pipelined loop 'add' due to a read-after-write dependence on variable 'i (@REPO@/tests/evaluators/fpga_hls/designs/vadd_timing_miss/kernel.cpp:6)'.
+INFO: [HLS 200-111] Finished Binding: CPU user time: 0 seconds. CPU system time: 0 seconds. Elapsed time: 0.022 seconds; current allocated memory: 172.297 MB.
+INFO: [HLS 200-10] ----------------------------------------------------------------
+INFO: [HLS 200-10] -- Generating RTL for module 'vadd' 
+INFO: [HLS 200-10] ----------------------------------------------------------------
+INFO: [HLS 200-1030] Apply Unified Pipeline Control on module 'vadd' pipeline 'add' pipeline type 'loop pipeline'
+INFO: [HLS 200-111] Finished Creating RTL model: CPU user time: 0 seconds. CPU system time: 0 seconds. Elapsed time: 0.056 seconds; current allocated memory: 174.316 MB.
+INFO: [HLS 200-111] Finished Generating all RTL models: CPU user time: 1 seconds. CPU system time: 1 seconds. Elapsed time: 0.277 seconds; current allocated memory: 178.336 MB.
+INFO: [HLS 200-2225] Wrote inferred directives to file @WORK@/vadd_timing_miss/proj/sol/syn/inferred_directives.ini
+INFO: [HLS 200-111] Finished Updating report files: CPU user time: 0 seconds. CPU system time: 0 seconds. Elapsed time: 1.195 seconds; current allocated memory: 181.828 MB.
+INFO: [HLS 200-790] **** Loop Constraint Status: All loop constraints were satisfied.
+INFO: [HLS 200-789] **** Estimated Fmax: 185.10 MHz
+INFO: [HLS 200-2161] Finished Command csynth_design Elapsed time: 00:00:12; Allocated memory: 41.871 MB.
+INFO: [HLS 200-112] Total CPU user time: 2 seconds. Total CPU system time: 2 seconds. Total elapsed time: 13.632 seconds; peak allocated memory: 181.941 MB.
+INFO: [vitis-run 60-791] Total elapsed time: 0h 0m 14s
+INFO: [vitis-run 60-1662] Stopping dispatch session having empty uuid.

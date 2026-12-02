@@ -1,0 +1,126 @@
+<profile>
+  <RunData>
+    <RUN_TYPE>impl</RUN_TYPE>
+    <VIVADO_VERSION>v.2026.2</VIVADO_VERSION>
+    <ROOT_MODULE_CELL>bd_0_i/hls_inst</ROOT_MODULE_CELL>
+  </RunData>
+  <TimingReport>
+    <TargetClockPeriod>10.000</TargetClockPeriod>
+    <AchievedClockPeriod>4.318</AchievedClockPeriod>
+    <CLOCK_NAME>ap_clk</CLOCK_NAME>
+    <CP_FINAL>4.318</CP_FINAL>
+    <CP_ROUTE>4.318</CP_ROUTE>
+    <CP_SYNTH>3.423</CP_SYNTH>
+    <CP_TARGET>10.000</CP_TARGET>
+    <SLACK_FINAL>5.682</SLACK_FINAL>
+    <SLACK_ROUTE>5.682</SLACK_ROUTE>
+    <SLACK_SYNTH>6.577</SLACK_SYNTH>
+    <TIMING_MET>TRUE</TIMING_MET>
+    <TNS_FINAL>0.000</TNS_FINAL>
+    <TNS_ROUTE>0.000</TNS_ROUTE>
+    <TNS_SYNTH>0.000</TNS_SYNTH>
+    <WNS_FINAL>5.682</WNS_FINAL>
+    <WNS_ROUTE>5.682</WNS_ROUTE>
+    <WNS_SYNTH>6.577</WNS_SYNTH>
+  </TimingReport>
+  <AreaReport>
+    <Resources>
+      <BRAM>0</BRAM>
+      <CLB>0</CLB>
+      <DSP>3</DSP>
+      <FF>141</FF>
+      <LATCH>0</LATCH>
+      <LUT>149</LUT>
+      <SLICE>49</SLICE>
+      <SRL>6</SRL>
+      <URAM>0</URAM>
+    </Resources>
+    <AvailableResources>
+      <BRAM>100</BRAM>
+      <CLB>0</CLB>
+      <DSP>90</DSP>
+      <FF>41600</FF>
+      <LUT>20800</LUT>
+      <SLICE>8150</SLICE>
+      <URAM>0</URAM>
+    </AvailableResources>
+  </AreaReport>
+  <RtlModules>
+    <RtlModule CELL="inst" DEPTH="0" IS_TOP="1" TYPE="function" MODULENAME="matmul" DISPNAME="inst" RTLNAME="matmul">
+      <SubModules count="2">flow_control_loop_delay_pipe_U mul_32s_32s_32_2_1_U1</SubModules>
+      <Resources LogicLUT="143" SRL="6"/>
+      <LocalResources LogicLUT="108" SRL="6"/>
+    </RtlModule>
+    <RtlModule CELL="inst/flow_control_loop_delay_pipe_U" DEPTH="1" TYPE="rtl" MODULENAME="flow_control_loop_delay_pipe" DISPNAME="flow_control_loop_delay_pipe_U" RTLNAME="matmul_flow_control_loop_delay_pipe"/>
+    <RtlModule CELL="inst/mul_32s_32s_32_2_1_U1" DEPTH="1" TYPE="resource" MODULENAME="mul_32s_32s_32_2_1" DISPNAME="mul_32s_32s_32_2_1_U1" RTLNAME="matmul_mul_32s_32s_32_2_1"/>
+  </RtlModules>
+  <TimingPaths>
+    <TPATH DATAPATH_DELAY="3.710" DATAPATH_LOGIC_DELAY="0.580" DATAPATH_NET_DELAY="3.130" ENDPOINT_PIN="acc_fu_82_reg[28]/R" LOGIC_LEVELS="1" MAX_FANOUT="56" SLACK="5.682" STARTPOINT_PIN="flow_control_loop_delay_pipe_U/ap_loop_init_reg/C">
+      <CELL NAME="flow_control_loop_delay_pipe_U/ap_loop_init_reg" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="matmul_flow_control_loop_delay_pipe.v" LINE_NUMBER="75"/>
+      <CELL NAME="flow_control_loop_delay_pipe_U/k_fu_78[4]_i_1" PRIMITIVE_TYPE="LUT.others.LUT3" FILE_NAME="matmul_flow_control_loop_delay_pipe.v" LINE_NUMBER="74"/>
+      <CELL NAME="acc_fu_82_reg[28]" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="matmul.v" LINE_NUMBER="256"/>
+    </TPATH>
+    <TPATH DATAPATH_DELAY="3.710" DATAPATH_LOGIC_DELAY="0.580" DATAPATH_NET_DELAY="3.130" ENDPOINT_PIN="acc_fu_82_reg[29]/R" LOGIC_LEVELS="1" MAX_FANOUT="56" SLACK="5.682" STARTPOINT_PIN="flow_control_loop_delay_pipe_U/ap_loop_init_reg/C">
+      <CELL NAME="flow_control_loop_delay_pipe_U/ap_loop_init_reg" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="matmul_flow_control_loop_delay_pipe.v" LINE_NUMBER="75"/>
+      <CELL NAME="flow_control_loop_delay_pipe_U/k_fu_78[4]_i_1" PRIMITIVE_TYPE="LUT.others.LUT3" FILE_NAME="matmul_flow_control_loop_delay_pipe.v" LINE_NUMBER="74"/>
+      <CELL NAME="acc_fu_82_reg[29]" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="matmul.v" LINE_NUMBER="256"/>
+    </TPATH>
+    <TPATH DATAPATH_DELAY="3.710" DATAPATH_LOGIC_DELAY="0.580" DATAPATH_NET_DELAY="3.130" ENDPOINT_PIN="acc_fu_82_reg[30]/R" LOGIC_LEVELS="1" MAX_FANOUT="56" SLACK="5.682" STARTPOINT_PIN="flow_control_loop_delay_pipe_U/ap_loop_init_reg/C">
+      <CELL NAME="flow_control_loop_delay_pipe_U/ap_loop_init_reg" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="matmul_flow_control_loop_delay_pipe.v" LINE_NUMBER="75"/>
+      <CELL NAME="flow_control_loop_delay_pipe_U/k_fu_78[4]_i_1" PRIMITIVE_TYPE="LUT.others.LUT3" FILE_NAME="matmul_flow_control_loop_delay_pipe.v" LINE_NUMBER="74"/>
+      <CELL NAME="acc_fu_82_reg[30]" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="matmul.v" LINE_NUMBER="256"/>
+    </TPATH>
+    <TPATH DATAPATH_DELAY="3.710" DATAPATH_LOGIC_DELAY="0.580" DATAPATH_NET_DELAY="3.130" ENDPOINT_PIN="acc_fu_82_reg[31]/R" LOGIC_LEVELS="1" MAX_FANOUT="56" SLACK="5.682" STARTPOINT_PIN="flow_control_loop_delay_pipe_U/ap_loop_init_reg/C">
+      <CELL NAME="flow_control_loop_delay_pipe_U/ap_loop_init_reg" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="matmul_flow_control_loop_delay_pipe.v" LINE_NUMBER="75"/>
+      <CELL NAME="flow_control_loop_delay_pipe_U/k_fu_78[4]_i_1" PRIMITIVE_TYPE="LUT.others.LUT3" FILE_NAME="matmul_flow_control_loop_delay_pipe.v" LINE_NUMBER="74"/>
+      <CELL NAME="acc_fu_82_reg[31]" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="matmul.v" LINE_NUMBER="256"/>
+    </TPATH>
+    <TPATH DATAPATH_DELAY="3.881" DATAPATH_LOGIC_DELAY="0.916" DATAPATH_NET_DELAY="2.965" ENDPOINT_PIN="add_ln15_reg_465_pp0_iter2_reg_reg[5]_srl2/D" LOGIC_LEVELS="3" MAX_FANOUT="22" SLACK="5.803" STARTPOINT_PIN="ap_enable_reg_pp0_iter2_reg/C">
+      <CELL NAME="ap_enable_reg_pp0_iter2_reg" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="matmul.v" LINE_NUMBER="225"/>
+      <CELL NAME="B_address0[3]_INST_0_i_1" PRIMITIVE_TYPE="LUT.others.LUT6" FILE_NAME="matmul_flow_control_loop_delay_pipe.v" LINE_NUMBER="74"/>
+      <CELL NAME="B_address0[7]_INST_0_i_1" PRIMITIVE_TYPE="LUT.others.LUT6" FILE_NAME="matmul_flow_control_loop_delay_pipe.v" LINE_NUMBER="74"/>
+      <CELL NAME="add_ln15_reg_465_pp0_iter2_reg_reg[5]_srl2_i_1" PRIMITIVE_TYPE="LUT.others.LUT4" FILE_NAME="matmul_flow_control_loop_delay_pipe.v" LINE_NUMBER="74"/>
+      <CELL NAME="add_ln15_reg_465_pp0_iter2_reg_reg[5]_srl2" PRIMITIVE_TYPE="DMEM.srl.SRL16E" FILE_NAME="matmul.v" LINE_NUMBER="325"/>
+    </TPATH>
+  </TimingPaths>
+  <VivadoReportFiles>
+    <ReportFile TYPE="design_analysis" PATH="verilog/report/matmul_design_analysis_routed.rpt"/>
+    <ReportFile TYPE="failfast" PATH="verilog/report/matmul_failfast_routed.rpt"/>
+    <ReportFile TYPE="power" PATH="verilog/report/matmul_power_routed.rpt"/>
+    <ReportFile TYPE="status" PATH="verilog/report/matmul_status_routed.rpt"/>
+    <ReportFile TYPE="timing" PATH="verilog/report/matmul_timing_routed.rpt"/>
+    <ReportFile TYPE="timing_paths" PATH="verilog/report/matmul_timing_paths_routed.rpt"/>
+    <ReportFile TYPE="utilization" PATH="verilog/report/matmul_utilization_routed.rpt"/>
+    <ReportFile TYPE="utilization_hierarchical" PATH="verilog/report/matmul_utilization_hierarchical_routed.rpt"/>
+  </VivadoReportFiles>
+  <GeneralInfo NAME="General Information">
+    <item NAME="Date" VALUE="Tue Dec 01 21:09:34 -0800 2026"/>
+    <item NAME="Version" VALUE="2026.2 (Build 6713330 on Nov  6 2026)"/>
+    <item NAME="Project" VALUE="proj"/>
+    <item NAME="Solution" VALUE="sol"/>
+    <item NAME="Product family" VALUE="artix7"/>
+    <item NAME="Target device" VALUE="xc7a35t-cpg236-1"/>
+  </GeneralInfo>
+  <RunOptions NAME="Run Constraints &amp; Options">
+    <General NAME="Design Constraints &amp; Options">
+      <item NAME="Place &amp; Route target clock" VALUE="10 ns"/>
+      <item NAME="C-Synthesis target clock" VALUE="10 ns"/>
+      <item NAME="C-Synthesis uncertainty" VALUE="27%"/>
+      <item NAME="config_export -ip_xdc_file" VALUE=""/>
+      <item NAME="config_export -ip_xdc_ooc_file" VALUE=""/>
+    </General>
+    <Syn NAME="RTL Synthesis Options">
+      <item NAME="config_export -vivado_synth_strategy" VALUE="default"/>
+      <item NAME="config_export -vivado_synth_design_args" VALUE="-directive sdx_optimization_effort_high"/>
+    </Syn>
+    <Impl NAME="Place &amp; Route Options">
+      <item NAME="config_export -vivado_impl_strategy" VALUE="default"/>
+      <item NAME="config_export -vivado_phys_opt" VALUE="auto"/>
+      <item NAME="config_export -vivado_pblock" VALUE=""/>
+    </Impl>
+    <Reporting NAME="Reporting Options">
+      <item NAME="config_export -vivado_report_level" VALUE="2"/>
+      <item NAME="config_export -vivado_max_timing_paths" VALUE="10"/>
+    </Reporting>
+  </RunOptions>
+</profile>

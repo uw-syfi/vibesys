@@ -1,0 +1,40 @@
+version = "0.1"
+backends = ["cpu"]
+metric = "latency_cycles"
+
+[agent]
+domain = "fpga-hls"
+
+[evaluator]
+name = "vibesys-evaluator-fpga-hls"
+version = "0.1.0"
+
+# Trusted: the evaluator runs on a host with a licensed Vitis on PATH. The candidate's
+# kernel is every C/C++ source in src/; the testbench, part and clock are the task's.
+[check]
+entrypoint = "fpga-hls"
+args = [
+  "check", "--top", "matmul",
+  "--workspace", "${PROJECT_ROOT}", "--kernel-dir", "src",
+  "--testbench", "${PROJECT_ROOT}/.vibesys/tasks/basys3/matmul_tb.cpp",
+  "--part", "xc7a35tcpg236-1", "--clock-ns", "10", "--cosim",
+]
+timeout_seconds = 3600
+
+[measure]
+entrypoint = "fpga-hls"
+args = [
+  "measure", "--top", "matmul",
+  "--workspace", "${PROJECT_ROOT}", "--kernel-dir", "src",
+  "--testbench", "${PROJECT_ROOT}/.vibesys/tasks/basys3/matmul_tb.cpp",
+  "--part", "xc7a35tcpg236-1", "--clock-ns", "10",
+]
+timeout_seconds = 10800
+
+[catalogue]
+domain = "kernel-writing"
+
+[catalogue.hardware]
+accelerator = "AMD Artix-7 35T FPGA (Basys 3)"
+count = 1
+vendor = "amd"

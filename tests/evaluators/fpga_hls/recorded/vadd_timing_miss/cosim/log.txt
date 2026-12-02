@@ -1,0 +1,22 @@
+INFO: [HLS 200-1510] Running: open_project proj 
+WARNING: [HLS 200-2182] The 'proj' project will not automatically appear within Vitis IDE workspaces and is meant only for TCL batch use.  Please use open_component instead of open_project/open_solution to generate Vitis IDE compatible component files and directory structure.
+INFO: [HLS 200-10] Opening solution '@WORK@/vadd_timing_miss/proj'.
+INFO: [HLS 200-1510] Running: open_solution sol 
+INFO: [HLS 200-10] Opening solution '@WORK@/vadd_timing_miss/proj/sol'.
+INFO: [HLS 200-1611] Setting target device to 'xc7a35t-cpg236-1'
+INFO: [HLS 200-1510] Running: cosim_design -rtl verilog 
+INFO: [COSIM 212-47] Using XSIM for RTL simulation.
+INFO: [COSIM 212-14] Instrumenting C test bench ...
+INFO: [COSIM 212-302] Starting C TB testing ... 
+INFO: [COSIM 212-333] Generating C post check test bench ...
+INFO: [COSIM 212-12] Generating RTL test bench ...
+INFO: [COSIM 212-1] *** C/RTL co-simulation file generation completed. ***
+INFO: [COSIM 212-323] Starting verilog simulation. 
+INFO: [COSIM 212-15] Starting XSIM ...
+INFO: [COSIM 212-316] Starting C post checking ...
+INFO: [COSIM 212-1000] *** C/RTL co-simulation finished: PASS ***
+INFO: [COSIM 212-211] II is measurable only when transaction number is greater than 1 in RTL simulation. Otherwise, they will be marked as all NA. If user wants to calculate them, please make sure there are at least 2 transactions in RTL simulation.
+INFO: [HLS 200-2161] Finished Command cosim_design Elapsed time: 00:00:39; Allocated memory: 7.379 MB.
+INFO: [HLS 200-112] Total CPU user time: 2 seconds. Total CPU system time: 1 seconds. Total elapsed time: 41.159 seconds; peak allocated memory: 147.281 MB.
+INFO: [vitis-run 60-791] Total elapsed time: 0h 0m 42s
+INFO: [vitis-run 60-1662] Stopping dispatch session having empty uuid.

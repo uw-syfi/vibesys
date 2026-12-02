@@ -1,0 +1,65 @@
+INFO: [HLS 200-1510] Running: open_project proj 
+WARNING: [HLS 200-2182] The 'proj' project will not automatically appear within Vitis IDE workspaces and is meant only for TCL batch use.  Please use open_component instead of open_project/open_solution to generate Vitis IDE compatible component files and directory structure.
+INFO: [HLS 200-10] Opening solution '@WORK@/matmul_dsp_overflow/proj'.
+INFO: [HLS 200-1510] Running: open_solution sol 
+INFO: [HLS 200-10] Opening solution '@WORK@/matmul_dsp_overflow/proj/sol'.
+INFO: [HLS 200-1611] Setting target device to 'xc7a35t-cpg236-1'
+INFO: [HLS 200-1510] Running: csynth_design 
+INFO: [HLS 200-111] Finished File checks and directory preparation: CPU user time: 0 seconds. CPU system time: 0 seconds. Elapsed time: 0.14 seconds; current allocated memory: 139.781 MB.
+INFO: [HLS 200-2191] C-Synthesis will use clang-16 as the compiler
+INFO: [HLS 200-10] Analyzing design file '@REPO@/tests/evaluators/fpga_hls/designs/matmul_dsp_overflow/kernel.cpp' ... 
+INFO: [HLS 200-111] Finished Source Code Analysis and Preprocessing: CPU user time: 0 seconds. CPU system time: 0 seconds. Elapsed time: 0.828 seconds; current allocated memory: 142.949 MB.
+INFO: [HLS 200-1995] There were 51 instructions in the design after the 'Compile/Link' phase of compilation. See the Design Size Report for more details (@WORK@/matmul_dsp_overflow/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 214-291] Loop 'col' is marked as complete unroll implied by the pipeline pragma (@REPO@/tests/evaluators/fpga_hls/designs/matmul_dsp_overflow/kernel.cpp:13:9)
+INFO: [HLS 214-291] Loop 'prod' is marked as complete unroll implied by the pipeline pragma (@REPO@/tests/evaluators/fpga_hls/designs/matmul_dsp_overflow/kernel.cpp:16:13)
+INFO: [HLS 214-186] Unrolling loop 'col' (@REPO@/tests/evaluators/fpga_hls/designs/matmul_dsp_overflow/kernel.cpp:13:9) in function 'matmul' completely with a factor of 16 (@REPO@/tests/evaluators/fpga_hls/designs/matmul_dsp_overflow/kernel.cpp:5:0)
+INFO: [HLS 214-186] Unrolling loop 'prod' (@REPO@/tests/evaluators/fpga_hls/designs/matmul_dsp_overflow/kernel.cpp:16:13) in function 'matmul' completely with a factor of 16 (@REPO@/tests/evaluators/fpga_hls/designs/matmul_dsp_overflow/kernel.cpp:5:0)
+INFO: [HLS 200-1995] There were 2,347 instructions in the design after the 'Unroll/Inline' phase of compilation. See the Design Size Report for more details (@WORK@/matmul_dsp_overflow/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 1,847 instructions in the design after the 'Unroll/Inline (step 2)' phase of compilation. See the Design Size Report for more details (@WORK@/matmul_dsp_overflow/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 1,846 instructions in the design after the 'Unroll/Inline (step 3)' phase of compilation. See the Design Size Report for more details (@WORK@/matmul_dsp_overflow/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 1,846 instructions in the design after the 'Unroll/Inline (step 4)' phase of compilation. See the Design Size Report for more details (@WORK@/matmul_dsp_overflow/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 214-248] Applying array_partition to 'A': Complete partitioning on dimension 2. (@REPO@/tests/evaluators/fpga_hls/designs/matmul_dsp_overflow/kernel.cpp:5:0)
+INFO: [HLS 214-248] Applying array_partition to 'B': Complete partitioning on dimension 1. Complete partitioning on dimension 2. (@REPO@/tests/evaluators/fpga_hls/designs/matmul_dsp_overflow/kernel.cpp:5:0)
+INFO: [HLS 214-248] Applying array_partition to 'C': Complete partitioning on dimension 2. (@REPO@/tests/evaluators/fpga_hls/designs/matmul_dsp_overflow/kernel.cpp:5:0)
+INFO: [HLS 200-1995] There were 2,086 instructions in the design after the 'Array/Struct' phase of compilation. See the Design Size Report for more details (@WORK@/matmul_dsp_overflow/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 1,606 instructions in the design after the 'Array/Struct (step 2)' phase of compilation. See the Design Size Report for more details (@WORK@/matmul_dsp_overflow/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 1,606 instructions in the design after the 'Array/Struct (step 3)' phase of compilation. See the Design Size Report for more details (@WORK@/matmul_dsp_overflow/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 1,606 instructions in the design after the 'Array/Struct (step 4)' phase of compilation. See the Design Size Report for more details (@WORK@/matmul_dsp_overflow/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 1,606 instructions in the design after the 'Array/Struct (step 5)' phase of compilation. See the Design Size Report for more details (@WORK@/matmul_dsp_overflow/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 1,606 instructions in the design after the 'Performance' phase of compilation. See the Design Size Report for more details (@WORK@/matmul_dsp_overflow/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 1,606 instructions in the design after the 'Performance (step 2)' phase of compilation. See the Design Size Report for more details (@WORK@/matmul_dsp_overflow/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 1,606 instructions in the design after the 'Performance (step 3)' phase of compilation. See the Design Size Report for more details (@WORK@/matmul_dsp_overflow/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 1,606 instructions in the design after the 'Performance (step 4)' phase of compilation. See the Design Size Report for more details (@WORK@/matmul_dsp_overflow/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 2,198 instructions in the design after the 'HW Transforms' phase of compilation. See the Design Size Report for more details (@WORK@/matmul_dsp_overflow/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-1995] There were 2,203 instructions in the design after the 'HW Transforms (step 2)' phase of compilation. See the Design Size Report for more details (@WORK@/matmul_dsp_overflow/proj/sol/syn/report/csynth_design_size.rpt:2)
+INFO: [HLS 200-111] Finished Compiling Optimization and Transform: CPU user time: 4 seconds. CPU system time: 0 seconds. Elapsed time: 11.35 seconds; current allocated memory: 150.344 MB.
+INFO: [HLS 200-111] Finished Checking Pragmas: CPU user time: 0 seconds. CPU system time: 0 seconds. Elapsed time: 0.002 seconds; current allocated memory: 150.344 MB.
+INFO: [HLS 200-10] Starting code transformations ...
+INFO: [HLS 200-111] Finished Standard Transforms: CPU user time: 0 seconds. CPU system time: 0 seconds. Elapsed time: 0.311 seconds; current allocated memory: 159.074 MB.
+INFO: [HLS 200-10] Checking synthesizability ...
+INFO: [HLS 200-111] Finished Checking Synthesizability: CPU user time: 1 seconds. CPU system time: 0 seconds. Elapsed time: 0.244 seconds; current allocated memory: 162.492 MB.
+INFO: [HLS 200-111] Finished Loop, function and other optimizations: CPU user time: 1 seconds. CPU system time: 0 seconds. Elapsed time: 1.581 seconds; current allocated memory: 188.738 MB.
+INFO: [HLS 200-111] Finished Architecture Synthesis: CPU user time: 1 seconds. CPU system time: 0 seconds. Elapsed time: 1.259 seconds; current allocated memory: 189.914 MB.
+INFO: [HLS 200-2255] Checking Wire Delay Status: Wire Delay Mode is ON
+INFO: [HLS 200-10] Starting hardware synthesis ...
+INFO: [HLS 200-10] Synthesizing 'matmul' ...
+INFO: [HLS 200-10] ----------------------------------------------------------------
+INFO: [HLS 200-42] -- Implementing module 'matmul' 
+INFO: [HLS 200-10] ----------------------------------------------------------------
+INFO: [HLS 200-1470] Pipelining result : Target II = 1, Final II = 1, Depth = 6, loop 'row'
+INFO: [HLS 200-111] Finished Scheduling: CPU user time: 2 seconds. CPU system time: 0 seconds. Elapsed time: 1.707 seconds; current allocated memory: 206.309 MB.
+INFO: [HLS 200-111] Finished Binding: CPU user time: 0 seconds. CPU system time: 0 seconds. Elapsed time: 0.422 seconds; current allocated memory: 208.059 MB.
+INFO: [HLS 200-10] ----------------------------------------------------------------
+INFO: [HLS 200-10] -- Generating RTL for module 'matmul' 
+INFO: [HLS 200-10] ----------------------------------------------------------------
+INFO: [HLS 200-1030] Apply Unified Pipeline Control on module 'matmul' pipeline 'row' pipeline type 'loop pipeline'
+INFO: [HLS 200-111] Finished Creating RTL model: CPU user time: 1 seconds. CPU system time: 0 seconds. Elapsed time: 3.048 seconds; current allocated memory: 221.484 MB.
+INFO: [HLS 200-111] Finished Generating all RTL models: CPU user time: 2 seconds. CPU system time: 1 seconds. Elapsed time: 1.582 seconds; current allocated memory: 258.934 MB.
+INFO: [HLS 200-2225] Wrote inferred directives to file @WORK@/matmul_dsp_overflow/proj/sol/syn/inferred_directives.ini
+INFO: [HLS 200-111] Finished Updating report files: CPU user time: 4 seconds. CPU system time: 2 seconds. Elapsed time: 6.385 seconds; current allocated memory: 274.504 MB.
+INFO: [HLS 200-790] **** Loop Constraint Status: All loop constraints were satisfied.
+INFO: [HLS 200-789] **** Estimated Fmax: 138.75 MHz
+INFO: [HLS 200-2161] Finished Command csynth_design Elapsed time: 00:00:28; Allocated memory: 135.348 MB.
+INFO: [HLS 200-112] Total CPU user time: 17 seconds. Total CPU system time: 4 seconds. Total elapsed time: 30.528 seconds; peak allocated memory: 274.617 MB.
+INFO: [vitis-run 60-791] Total elapsed time: 0h 0m 31s
+INFO: [vitis-run 60-1662] Stopping dispatch session having empty uuid.

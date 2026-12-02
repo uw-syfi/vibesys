@@ -1,0 +1,15 @@
+INFO: [HLS 200-1510] Running: open_project proj 
+WARNING: [HLS 200-2182] The 'proj' project will not automatically appear within Vitis IDE workspaces and is meant only for TCL batch use.  Please use open_component instead of open_project/open_solution to generate Vitis IDE compatible component files and directory structure.
+INFO: [HLS 200-10] Opening solution '@WORK@/vadd_timing_miss/proj'.
+INFO: [HLS 200-1510] Running: open_solution sol 
+INFO: [HLS 200-10] Opening solution '@WORK@/vadd_timing_miss/proj/sol'.
+INFO: [HLS 200-1611] Setting target device to 'xc7a35t-cpg236-1'
+INFO: [HLS 200-1510] Running: export_design -flow impl -rtl verilog 
+Timing not met
+CRITICAL WARNING: [Timing 38-282] The design failed to meet the timing requirements. Please see the timing summary report for details on the timing violations.
+Timing not met
+INFO: [HLS 200-802] Generated output file proj/sol/impl/export.zip
+INFO: [HLS 200-2161] Finished Command export_design Elapsed time: 00:03:55; Allocated memory: 5.250 MB.
+INFO: [HLS 200-112] Total CPU user time: 2 seconds. Total CPU system time: 1 seconds. Total elapsed time: 237.495 seconds; peak allocated memory: 145.312 MB.
+INFO: [vitis-run 60-791] Total elapsed time: 0h 3m 58s
+INFO: [vitis-run 60-1662] Stopping dispatch session having empty uuid.

@@ -1,0 +1,8 @@
+schema_version = 1
+name = "vibesys-evaluator-fpga-hls"
+version = "0.1.0"
+protocol_version = 1
+
+# Runs on the host that has a licensed Vitis on PATH. Standard library only, Python 3.11+.
+[entrypoints]
+fpga-hls = ["python3", "${PACKAGE_ROOT}/fpga_hls_eval.py"]

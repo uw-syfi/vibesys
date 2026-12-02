@@ -1,0 +1,24 @@
+INFO: [HLS 200-1510] Running: open_project -reset proj 
+WARNING: [HLS 200-2182] The 'proj' project will not automatically appear within Vitis IDE workspaces and is meant only for TCL batch use.  Please use open_component instead of open_project/open_solution to generate Vitis IDE compatible component files and directory structure.
+INFO: [HLS 200-10] Creating and opening solution '@WORK@/vadd_timing_miss/proj'.
+INFO: [HLS 200-1510] Running: set_top vadd 
+INFO: [HLS 200-1510] Running: add_files @REPO@/tests/evaluators/fpga_hls/designs/vadd_timing_miss/kernel.cpp 
+INFO: [HLS 200-10] Adding design file '@REPO@/tests/evaluators/fpga_hls/designs/vadd_timing_miss/kernel.cpp' to the project
+INFO: [HLS 200-1510] Running: add_files -tb @REPO@/tests/evaluators/fpga_hls/shared/vadd_tb.cpp 
+INFO: [HLS 200-10] Adding test bench file '@REPO@/tests/evaluators/fpga_hls/shared/vadd_tb.cpp' to the project
+INFO: [HLS 200-1510] Running: open_solution -reset sol 
+INFO: [HLS 200-10] Creating and opening solution '@WORK@/vadd_timing_miss/proj/sol'.
+INFO: [HLS 200-10] Cleaning up the solution database.
+INFO: [HLS 200-1510] Running: set_part xc7a35tcpg236-1 
+INFO: [HLS 200-1611] Setting target device to 'xc7a35t-cpg236-1'
+INFO: [HLS 200-1510] Running: create_clock -period 1.5 
+INFO: [HLS 200-1510] Running: csim_design 
+INFO: [SIM 211-2] *************** CSIM start ***************
+INFO: [HLS 200-2191] C-Simulation will use clang-16 as the compiler
+INFO: [HLS 200-2036] Building debug C Simulation binaries
+INFO: [SIM 211-1] CSim done with 0 errors.
+INFO: [SIM 211-3] *************** CSIM finish ***************
+INFO: [HLS 200-2161] Finished Command csim_design Elapsed time: 00:00:01; Allocated memory: 1.242 MB.
+INFO: [HLS 200-112] Total CPU user time: 1 seconds. Total CPU system time: 1 seconds. Total elapsed time: 3.326 seconds; peak allocated memory: 140.852 MB.
+INFO: [vitis-run 60-791] Total elapsed time: 0h 0m 4s
+INFO: [vitis-run 60-1662] Stopping dispatch session having empty uuid.

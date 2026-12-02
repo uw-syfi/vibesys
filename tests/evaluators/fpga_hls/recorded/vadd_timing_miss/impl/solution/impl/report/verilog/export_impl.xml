@@ -1,0 +1,158 @@
+<profile>
+  <RunData>
+    <RUN_TYPE>impl</RUN_TYPE>
+    <VIVADO_VERSION>v.2026.2</VIVADO_VERSION>
+    <ROOT_MODULE_CELL>bd_0_i/hls_inst</ROOT_MODULE_CELL>
+  </RunData>
+  <TimingReport>
+    <TargetClockPeriod>1.500</TargetClockPeriod>
+    <AchievedClockPeriod>2.177</AchievedClockPeriod>
+    <CLOCK_NAME>ap_clk</CLOCK_NAME>
+    <CP_FINAL>2.177</CP_FINAL>
+    <CP_ROUTE>2.177</CP_ROUTE>
+    <CP_SYNTH>2.602</CP_SYNTH>
+    <CP_TARGET>1.500</CP_TARGET>
+    <SLACK_FINAL>-0.677</SLACK_FINAL>
+    <SLACK_ROUTE>-0.677</SLACK_ROUTE>
+    <SLACK_SYNTH>-1.102</SLACK_SYNTH>
+    <TIMING_MET>FALSE</TIMING_MET>
+    <TNS_FINAL>-15.900</TNS_FINAL>
+    <TNS_ROUTE>-15.900</TNS_ROUTE>
+    <TNS_SYNTH>-17.842</TNS_SYNTH>
+    <WNS_FINAL>-0.677</WNS_FINAL>
+    <WNS_ROUTE>-0.677</WNS_ROUTE>
+    <WNS_SYNTH>-1.102</WNS_SYNTH>
+  </TimingReport>
+  <AreaReport>
+    <Resources>
+      <BRAM>0</BRAM>
+      <CLB>0</CLB>
+      <DSP>0</DSP>
+      <FF>78</FF>
+      <LATCH>0</LATCH>
+      <LUT>54</LUT>
+      <SLICE>25</SLICE>
+      <SRL>0</SRL>
+      <URAM>0</URAM>
+    </Resources>
+    <AvailableResources>
+      <BRAM>100</BRAM>
+      <CLB>0</CLB>
+      <DSP>90</DSP>
+      <FF>41600</FF>
+      <LUT>20800</LUT>
+      <SLICE>8150</SLICE>
+      <URAM>0</URAM>
+    </AvailableResources>
+  </AreaReport>
+  <RtlModules>
+    <RtlModule CELL="inst" DEPTH="0" IS_TOP="1" TYPE="function" MODULENAME="vadd" DISPNAME="inst" RTLNAME="vadd">
+      <SubModules count="3">add_32ns_32ns_32_2_1_U2 add_6ns_6ns_6_2_1_U1 flow_control_loop_pipe_U</SubModules>
+      <Resources LogicLUT="54"/>
+    </RtlModule>
+    <RtlModule CELL="inst/add_32ns_32ns_32_2_1_U2" DEPTH="1" TYPE="resource" MODULENAME="add_32ns_32ns_32_2_1" DISPNAME="add_32ns_32ns_32_2_1_U2" RTLNAME="vadd_add_32ns_32ns_32_2_1"/>
+    <RtlModule CELL="inst/add_6ns_6ns_6_2_1_U1" DEPTH="1" TYPE="resource" MODULENAME="add_6ns_6ns_6_2_1" DISPNAME="add_6ns_6ns_6_2_1_U1" RTLNAME="vadd_add_6ns_6ns_6_2_1"/>
+    <RtlModule CELL="inst/flow_control_loop_pipe_U" DEPTH="1" TYPE="rtl" MODULENAME="flow_control_loop_pipe" DISPNAME="flow_control_loop_pipe_U" RTLNAME="vadd_flow_control_loop_pipe"/>
+  </RtlModules>
+  <TimingPaths>
+    <TPATH DATAPATH_DELAY="1.664" DATAPATH_LOGIC_DELAY="0.642" DATAPATH_NET_DELAY="1.022" ENDPOINT_PIN="add_6ns_6ns_6_2_1_U1/ain_s1_reg[1]/R" LOGIC_LEVELS="1" MAX_FANOUT="15" SLACK="-0.677" STARTPOINT_PIN="flow_control_loop_pipe_U/ap_loop_init_reg/C">
+      <CELL NAME="flow_control_loop_pipe_U/ap_loop_init_reg" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="vadd_flow_control_loop_pipe.v" LINE_NUMBER="68"/>
+      <CELL NAME="flow_control_loop_pipe_U/b_address0[5]_INST_0_i_2" PRIMITIVE_TYPE="LUT.others.LUT2" FILE_NAME="vadd_add_6ns_6ns_6_2_1.v" LINE_NUMBER="94"/>
+      <CELL NAME="add_6ns_6ns_6_2_1_U1/ain_s1_reg[1]" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="vadd_add_6ns_6ns_6_2_1.v" LINE_NUMBER="57" MODULE_INSTNAME="add_6ns_6ns_6_2_1_U1" IS_FUNCINST="0"/>
+      <MODULE_INSTANCES>add_6ns_6ns_6_2_1_U1</MODULE_INSTANCES>
+    </TPATH>
+    <TPATH DATAPATH_DELAY="1.664" DATAPATH_LOGIC_DELAY="0.642" DATAPATH_NET_DELAY="1.022" ENDPOINT_PIN="i_1_reg_129_reg[2]/R" LOGIC_LEVELS="1" MAX_FANOUT="15" SLACK="-0.677" STARTPOINT_PIN="flow_control_loop_pipe_U/ap_loop_init_reg/C">
+      <CELL NAME="flow_control_loop_pipe_U/ap_loop_init_reg" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="vadd_flow_control_loop_pipe.v" LINE_NUMBER="68"/>
+      <CELL NAME="flow_control_loop_pipe_U/b_address0[5]_INST_0_i_2" PRIMITIVE_TYPE="LUT.others.LUT2" FILE_NAME="vadd_add_6ns_6ns_6_2_1.v" LINE_NUMBER="94"/>
+      <CELL NAME="i_1_reg_129_reg[2]" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="vadd.v" LINE_NUMBER="9"/>
+      <MODULE_INSTANCES>add_6ns_6ns_6_2_1_U1</MODULE_INSTANCES>
+    </TPATH>
+    <TPATH DATAPATH_DELAY="1.664" DATAPATH_LOGIC_DELAY="0.642" DATAPATH_NET_DELAY="1.022" ENDPOINT_PIN="i_1_reg_129_reg[3]/R" LOGIC_LEVELS="1" MAX_FANOUT="15" SLACK="-0.677" STARTPOINT_PIN="flow_control_loop_pipe_U/ap_loop_init_reg/C">
+      <CELL NAME="flow_control_loop_pipe_U/ap_loop_init_reg" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="vadd_flow_control_loop_pipe.v" LINE_NUMBER="68"/>
+      <CELL NAME="flow_control_loop_pipe_U/b_address0[5]_INST_0_i_2" PRIMITIVE_TYPE="LUT.others.LUT2" FILE_NAME="vadd_add_6ns_6ns_6_2_1.v" LINE_NUMBER="94"/>
+      <CELL NAME="i_1_reg_129_reg[3]" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="vadd.v" LINE_NUMBER="9"/>
+      <MODULE_INSTANCES>add_6ns_6ns_6_2_1_U1</MODULE_INSTANCES>
+    </TPATH>
+    <TPATH DATAPATH_DELAY="1.664" DATAPATH_LOGIC_DELAY="0.642" DATAPATH_NET_DELAY="1.022" ENDPOINT_PIN="i_1_reg_129_reg[4]/R" LOGIC_LEVELS="1" MAX_FANOUT="15" SLACK="-0.677" STARTPOINT_PIN="flow_control_loop_pipe_U/ap_loop_init_reg/C">
+      <CELL NAME="flow_control_loop_pipe_U/ap_loop_init_reg" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="vadd_flow_control_loop_pipe.v" LINE_NUMBER="68"/>
+      <CELL NAME="flow_control_loop_pipe_U/b_address0[5]_INST_0_i_2" PRIMITIVE_TYPE="LUT.others.LUT2" FILE_NAME="vadd_add_6ns_6ns_6_2_1.v" LINE_NUMBER="94"/>
+      <CELL NAME="i_1_reg_129_reg[4]" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="vadd.v" LINE_NUMBER="9"/>
+      <MODULE_INSTANCES>add_6ns_6ns_6_2_1_U1</MODULE_INSTANCES>
+    </TPATH>
+    <TPATH DATAPATH_DELAY="1.664" DATAPATH_LOGIC_DELAY="0.642" DATAPATH_NET_DELAY="1.022" ENDPOINT_PIN="i_fu_42_reg[1]/R" LOGIC_LEVELS="1" MAX_FANOUT="15" SLACK="-0.677" STARTPOINT_PIN="flow_control_loop_pipe_U/ap_loop_init_reg/C">
+      <CELL NAME="flow_control_loop_pipe_U/ap_loop_init_reg" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="vadd_flow_control_loop_pipe.v" LINE_NUMBER="68"/>
+      <CELL NAME="flow_control_loop_pipe_U/b_address0[5]_INST_0_i_2" PRIMITIVE_TYPE="LUT.others.LUT2" FILE_NAME="vadd_add_6ns_6ns_6_2_1.v" LINE_NUMBER="94"/>
+      <CELL NAME="i_fu_42_reg[1]" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="vadd.v" LINE_NUMBER="189"/>
+      <MODULE_INSTANCES>add_6ns_6ns_6_2_1_U1</MODULE_INSTANCES>
+    </TPATH>
+    <TPATH DATAPATH_DELAY="1.664" DATAPATH_LOGIC_DELAY="0.642" DATAPATH_NET_DELAY="1.022" ENDPOINT_PIN="i_fu_42_reg[2]/R" LOGIC_LEVELS="1" MAX_FANOUT="15" SLACK="-0.677" STARTPOINT_PIN="flow_control_loop_pipe_U/ap_loop_init_reg/C">
+      <CELL NAME="flow_control_loop_pipe_U/ap_loop_init_reg" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="vadd_flow_control_loop_pipe.v" LINE_NUMBER="68"/>
+      <CELL NAME="flow_control_loop_pipe_U/b_address0[5]_INST_0_i_2" PRIMITIVE_TYPE="LUT.others.LUT2" FILE_NAME="vadd_add_6ns_6ns_6_2_1.v" LINE_NUMBER="94"/>
+      <CELL NAME="i_fu_42_reg[2]" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="vadd.v" LINE_NUMBER="189"/>
+      <MODULE_INSTANCES>add_6ns_6ns_6_2_1_U1</MODULE_INSTANCES>
+    </TPATH>
+    <TPATH DATAPATH_DELAY="1.664" DATAPATH_LOGIC_DELAY="0.642" DATAPATH_NET_DELAY="1.022" ENDPOINT_PIN="i_fu_42_reg[3]/R" LOGIC_LEVELS="1" MAX_FANOUT="15" SLACK="-0.677" STARTPOINT_PIN="flow_control_loop_pipe_U/ap_loop_init_reg/C">
+      <CELL NAME="flow_control_loop_pipe_U/ap_loop_init_reg" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="vadd_flow_control_loop_pipe.v" LINE_NUMBER="68"/>
+      <CELL NAME="flow_control_loop_pipe_U/b_address0[5]_INST_0_i_2" PRIMITIVE_TYPE="LUT.others.LUT2" FILE_NAME="vadd_add_6ns_6ns_6_2_1.v" LINE_NUMBER="94"/>
+      <CELL NAME="i_fu_42_reg[3]" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="vadd.v" LINE_NUMBER="189"/>
+      <MODULE_INSTANCES>add_6ns_6ns_6_2_1_U1</MODULE_INSTANCES>
+    </TPATH>
+    <TPATH DATAPATH_DELAY="1.664" DATAPATH_LOGIC_DELAY="0.642" DATAPATH_NET_DELAY="1.022" ENDPOINT_PIN="i_fu_42_reg[4]/R" LOGIC_LEVELS="1" MAX_FANOUT="15" SLACK="-0.677" STARTPOINT_PIN="flow_control_loop_pipe_U/ap_loop_init_reg/C">
+      <CELL NAME="flow_control_loop_pipe_U/ap_loop_init_reg" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="vadd_flow_control_loop_pipe.v" LINE_NUMBER="68"/>
+      <CELL NAME="flow_control_loop_pipe_U/b_address0[5]_INST_0_i_2" PRIMITIVE_TYPE="LUT.others.LUT2" FILE_NAME="vadd_add_6ns_6ns_6_2_1.v" LINE_NUMBER="94"/>
+      <CELL NAME="i_fu_42_reg[4]" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="vadd.v" LINE_NUMBER="189"/>
+      <MODULE_INSTANCES>add_6ns_6ns_6_2_1_U1</MODULE_INSTANCES>
+    </TPATH>
+    <TPATH DATAPATH_DELAY="1.960" DATAPATH_LOGIC_DELAY="0.580" DATAPATH_NET_DELAY="1.380" ENDPOINT_PIN="i_1_reg_129_reg[4]/D" LOGIC_LEVELS="1" MAX_FANOUT="3" SLACK="-0.636" STARTPOINT_PIN="add_6ns_6ns_6_2_1_U1/ain_s1_reg[1]/C">
+      <CELL NAME="add_6ns_6ns_6_2_1_U1/ain_s1_reg[1]" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="vadd_add_6ns_6ns_6_2_1.v" LINE_NUMBER="57" MODULE_INSTNAME="add_6ns_6ns_6_2_1_U1" IS_FUNCINST="0"/>
+      <CELL NAME="add_6ns_6ns_6_2_1_U1/i_fu_42[4]_i_1" PRIMITIVE_TYPE="LUT.others.LUT5" FILE_NAME="vadd_add_6ns_6ns_6_2_1.v" LINE_NUMBER="94" MODULE_INSTNAME="add_6ns_6ns_6_2_1_U1" IS_FUNCINST="0"/>
+      <CELL NAME="i_1_reg_129_reg[4]" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="vadd.v" LINE_NUMBER="9"/>
+      <MODULE_INSTANCES>add_6ns_6ns_6_2_1_U1</MODULE_INSTANCES>
+    </TPATH>
+    <TPATH DATAPATH_DELAY="1.955" DATAPATH_LOGIC_DELAY="0.580" DATAPATH_NET_DELAY="1.375" ENDPOINT_PIN="add_6ns_6ns_6_2_1_U1/ain_s1_reg[1]/D" LOGIC_LEVELS="1" MAX_FANOUT="3" SLACK="-0.632" STARTPOINT_PIN="add_6ns_6ns_6_2_1_U1/ain_s1_reg[1]/C">
+      <CELL NAME="add_6ns_6ns_6_2_1_U1/ain_s1_reg[1]" PRIMITIVE_TYPE="FLOP_LATCH.flop.FDRE" FILE_NAME="vadd_add_6ns_6ns_6_2_1.v" LINE_NUMBER="57" MODULE_INSTNAME="add_6ns_6ns_6_2_1_U1" IS_FUNCINST="0"/>
+      <CELL NAME="add_6ns_6ns_6_2_1_U1/i_fu_42[4]_i_1" PRIMITIVE_TYPE="LUT.others.LUT5" FILE_NAME="vadd_add_6ns_6ns_6_2_1.v" LINE_NUMBER="94" MODULE_INSTNAME="add_6ns_6ns_6_2_1_U1" IS_FUNCINST="0"/>
+      <MODULE_INSTANCES>add_6ns_6ns_6_2_1_U1</MODULE_INSTANCES>
+    </TPATH>
+  </TimingPaths>
+  <VivadoReportFiles>
+    <ReportFile TYPE="design_analysis" PATH="verilog/report/vadd_design_analysis_routed.rpt"/>
+    <ReportFile TYPE="failfast" PATH="verilog/report/vadd_failfast_routed.rpt"/>
+    <ReportFile TYPE="power" PATH="verilog/report/vadd_power_routed.rpt"/>
+    <ReportFile TYPE="status" PATH="verilog/report/vadd_status_routed.rpt"/>
+    <ReportFile TYPE="timing" PATH="verilog/report/vadd_timing_routed.rpt"/>
+    <ReportFile TYPE="timing_paths" PATH="verilog/report/vadd_timing_paths_routed.rpt"/>
+    <ReportFile TYPE="utilization" PATH="verilog/report/vadd_utilization_routed.rpt"/>
+    <ReportFile TYPE="utilization_hierarchical" PATH="verilog/report/vadd_utilization_hierarchical_routed.rpt"/>
+  </VivadoReportFiles>
+  <GeneralInfo NAME="General Information">
+    <item NAME="Date" VALUE="Tue Dec 01 21:19:24 -0800 2026"/>
+    <item NAME="Version" VALUE="2026.2 (Build 6713330 on Nov  6 2026)"/>
+    <item NAME="Project" VALUE="proj"/>
+    <item NAME="Solution" VALUE="sol"/>
+    <item NAME="Product family" VALUE="artix7"/>
+    <item NAME="Target device" VALUE="xc7a35t-cpg236-1"/>
+  </GeneralInfo>
+  <RunOptions NAME="Run Constraints &amp; Options">
+    <General NAME="Design Constraints &amp; Options">
+      <item NAME="Place &amp; Route target clock" VALUE="1.5 ns"/>
+      <item NAME="C-Synthesis target clock" VALUE="1.5 ns"/>
+      <item NAME="C-Synthesis uncertainty" VALUE="27%"/>
+      <item NAME="config_export -ip_xdc_file" VALUE=""/>
+      <item NAME="config_export -ip_xdc_ooc_file" VALUE=""/>
+    </General>
+    <Syn NAME="RTL Synthesis Options">
+      <item NAME="config_export -vivado_synth_strategy" VALUE="default"/>
+      <item NAME="config_export -vivado_synth_design_args" VALUE="-directive sdx_optimization_effort_high"/>
+    </Syn>
+    <Impl NAME="Place &amp; Route Options">
+      <item NAME="config_export -vivado_impl_strategy" VALUE="default"/>
+      <item NAME="config_export -vivado_phys_opt" VALUE="auto"/>
+      <item NAME="config_export -vivado_pblock" VALUE=""/>
+    </Impl>
+    <Reporting NAME="Reporting Options">
+      <item NAME="config_export -vivado_report_level" VALUE="2"/>
+      <item NAME="config_export -vivado_max_timing_paths" VALUE="10"/>
+    </Reporting>
+  </RunOptions>
+</profile>
