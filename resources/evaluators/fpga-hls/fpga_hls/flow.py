@@ -140,6 +140,15 @@ _TOOL_CRASH = re.compile(
 # and the candidate's compile errors, as C simulation reports them.
 _CSIM_CANDIDATE = re.compile(r"SIM 211-100|SIM 211-14|error: |CSim failed", re.IGNORECASE)
 _COSIM_FAIL = re.compile(r"C/RTL co-simulation finished: FAIL")
+# The simulator could not build its model of the RTL: the generated C failed to compile
+# (a toolchain or system-header problem) or the snapshot it should have built is
+# missing. Co-simulation then reports FAIL without having run the candidate.
+_SIMULATOR_BUILD = re.compile(
+    r'XSIM 43-3409|XSIM 43-3915|snapshot name "[^"]*" does not exist', re.IGNORECASE
+)
+# C simulation's own proof that the testbench ran to completion; it writes no report,
+# so this line stands in for one. A tool that failed to start can still exit 0.
+_CSIM_DONE = re.compile(r"CSim done with 0 errors")
 
 
 def _first_errors(log: str, limit: int = 3) -> str:
@@ -176,6 +185,12 @@ def _exit_failure(run: StageExited) -> StageFailure | None:
 
 def _exit_cause(run: StageExited, *, has_errors: bool) -> tuple[FailureKind, str]:
     """Whose fault a nonzero exit is, checked from the most specific evidence down."""
+    if run.stage is Stage.COSIM and (simulator := _SIMULATOR_BUILD.search(run.log)):
+        return (
+            FailureKind.INFRASTRUCTURE,
+            f"{run.stage} simulator could not build the RTL model ({simulator.group(0)}):"
+            f" {_first_errors(run.log)}",
+        )
     wrong_csim = run.stage is Stage.CSIM and _CSIM_CANDIDATE.search(run.log)
     wrong_cosim = run.stage is Stage.COSIM and _COSIM_FAIL.search(run.log)
     crash = _TOOL_CRASH.search(run.log)
@@ -192,11 +207,20 @@ def _exit_cause(run: StageExited, *, has_errors: bool) -> tuple[FailureKind, str
     return FailureKind.AMBIGUOUS, f"{run.stage} exited {run.exit_code} without naming an error"
 
 
+def _csim_result(log: str) -> CsimPassed | StageFailure:
+    if _CSIM_DONE.search(log) is None:
+        reason = "csim exited cleanly without reporting a finished simulation"
+        return StageFailure(Stage.CSIM, FailureKind.INFRASTRUCTURE, reason)
+    return CsimPassed()
+
+
 def observe(run: StageRun, top: str) -> StageResult:
     """Turn a finished stage into its typed result, reading its reports if it passed.
 
     A stage that exits cleanly but leaves a missing or malformed report is the
-    machinery's failure: the report error names the file and the field.
+    machinery's failure: the report error names the file and the field. C
+    simulation writes no report; its log line that the simulation finished
+    stands in for one, so a clean exit without it is the machinery's failure too.
     """
     failure = classify(run)
     if failure is not None or not isinstance(run, StageExited):
@@ -204,7 +228,7 @@ def observe(run: StageRun, top: str) -> StageResult:
     try:
         match run.stage:
             case Stage.CSIM:
-                return CsimPassed()
+                return _csim_result(run.log)
             case Stage.CSYNTH:
                 return parse_synthesis(run.solution)
             case Stage.COSIM:

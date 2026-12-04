@@ -113,10 +113,15 @@ false hardware limit.
 Classification reads the log from the most specific evidence down. An `ERROR`
 line that names a license or `HLS 200-1023` is infrastructure, whatever else
 the log says: a missing license reports itself as an unsupported part. An
-informational license line is not. Then a failed testbench run (C or RTL) is
-workload, a tool crash is infrastructure, any other `ERROR` line is workload,
-and a nonzero exit that names nothing is ambiguous. A stage that exits cleanly
-but leaves a missing or malformed report is infrastructure.
+informational license line is not. A co-simulation whose simulator could not
+build its model of the RTL (the generated C failed to compile, or the snapshot
+is missing) is infrastructure, although co-simulation then also reports FAIL:
+the candidate never ran. Then a failed testbench run (C or RTL) is workload, a
+tool crash is infrastructure, any other `ERROR` line is workload, and a nonzero
+exit that names nothing is ambiguous. A stage that exits cleanly but leaves a
+missing or malformed report is infrastructure; C simulation writes no report,
+so a clean exit without its "CSim done" line is infrastructure too (a tool that
+fails to start can still exit 0).
 
 Measure carries the classification to VibeSys in the protocol's `error_kind`.
 A candidate's failure is `requirement_not_met`, naming `correct-results`,

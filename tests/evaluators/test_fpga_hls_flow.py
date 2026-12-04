@@ -191,6 +191,101 @@ def test_an_informational_license_line_is_not_a_license_failure(
     assert not failure.reason.startswith("license")
 
 
+# Real logs from a host whose Vitis could not start its Tcl interpreter (a missing
+# libncurses.so.5): vitis-run printed this and exited 0 without running anything.
+_TOOL_DID_NOT_START = """\
+****** vitis-run v2026.1 (64-bit)
+application-specific initialization failed: couldn't load file "libxv_commontasks.so": \
+libncurses.so.5: cannot open shared object file: No such file or directory
+  **** HLS Build v2026.1 6493734
+INFO: [vitis-run 60-791] Total elapsed time: 0h 0m 0s
+"""
+
+# Real co-simulation log from a host whose bundled gcc could not find the system C
+# headers: the simulator never built the RTL model, and the flow then reports FAIL.
+_SIMULATOR_NOT_BUILT = """\
+Compiling module xil_defaultlib.apatb_matmul_top
+ERROR: [XSIM 43-3409] Failed to compile generated C file xsim.dir/matmul/obj/xsim_20.c.
+ERROR: [XSIM 43-3915] Encountered a fatal error. Cannot continue. Exiting...
+ERROR: Please check the snapshot name which is created during 'xelab',the current \
+snapshot name "xsim.dir/matmul/xsimk" does not exist
+ERROR: [COSIM 212-4] *** C/RTL co-simulation finished: FAIL ***
+command 'ap_source' returned error code
+"""
+
+
+class _Replacing:
+    """Replays a recorded design, except that *stage* exits with *exit_code* and *log*."""
+
+    def __init__(
+        self, inner: HlsToolchain, stage: Stage, exit_code: int, log: str, scratch: Path
+    ) -> None:
+        self.inner = inner
+        self.stage = stage
+        self.exit_code = exit_code
+        self.log = log
+        self.scratch = scratch
+        self.ran: list[Stage] = []
+
+    def run(self, stage: Stage) -> StageRun:
+        self.ran.append(stage)
+        if stage is self.stage:
+            return StageExited(stage, self.exit_code, self.log, self.scratch)
+        return self.inner.run(stage)
+
+
+def _replay_replacing(
+    stage: Stage, exit_code: int, log: str, scratch: Path
+) -> tuple[Stop, list[Stage]]:
+    design = next(d for d in _RECORDED if d.expect.outcome == "feasible")
+    recorded = RecordedHlsToolchain(design.recording, scratch, design.top)
+    toolchain = _Replacing(recorded, stage, exit_code, log, scratch)
+    stop = evaluate(design.plan(), device(design.part), toolchain, design.top)
+    return stop, toolchain.ran
+
+
+def test_a_csim_that_exits_cleanly_without_running_the_testbench_is_infrastructure(
+    tmp_path: Path,
+) -> None:
+    stop, ran = _replay_replacing(Stage.CSIM, 0, _TOOL_DID_NOT_START, tmp_path)
+
+    assert ran == [Stage.CSIM]
+    assert isinstance(stop.outcome, StageFailure)
+    assert stop.outcome.kind is FailureKind.INFRASTRUCTURE
+    measurement = read_measurement(parse_records(_stream(stop)))
+    assert measurement.error_kind is ErrorKind.TRANSIENT
+
+
+@given(lines=_LOG_LINES)
+def test_a_clean_csim_passes_only_with_its_finished_simulation_line(
+    lines: list[str], tmp_path_factory: pytest.TempPathFactory
+) -> None:
+    assume(not any("ERROR" in line or "Abnormal" in line for line in lines))
+    scratch = tmp_path_factory.mktemp("csim")
+    done = "INFO: [SIM 211-1] CSim done with 0 errors."
+
+    _, ran_with_line = _replay_replacing(Stage.CSIM, 0, "\n".join([*lines, done]), scratch)
+    without_line, ran_without_line = _replay_replacing(Stage.CSIM, 0, "\n".join(lines), scratch)
+
+    assert ran_with_line[:2] == [Stage.CSIM, Stage.CSYNTH]
+    assert ran_without_line == [Stage.CSIM]
+    assert isinstance(without_line.outcome, StageFailure)
+    assert without_line.outcome.kind is FailureKind.INFRASTRUCTURE
+
+
+def test_a_cosim_whose_simulator_was_never_built_is_infrastructure_not_wrong_results(
+    tmp_path: Path,
+) -> None:
+    stop, ran = _replay_replacing(Stage.COSIM, 1, _SIMULATOR_NOT_BUILT, tmp_path)
+
+    assert ran == [Stage.CSIM, Stage.CSYNTH, Stage.COSIM]
+    assert isinstance(stop.outcome, StageFailure)
+    assert stop.outcome.kind is FailureKind.INFRASTRUCTURE
+    assert "XSIM 43-3409" in stop.reason
+    measurement = read_measurement(parse_records(_stream(stop)))
+    assert measurement.error_kind is ErrorKind.TRANSIENT
+
+
 # --- protocol ---------------------------------------------------------------------
 
 
