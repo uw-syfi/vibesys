@@ -45,6 +45,16 @@ if TYPE_CHECKING:
     from vs_sandbox.cuda_backend import CudaAcceleratorUnavailableError, CudaBackend
     from vs_sandbox.device_lease import DeviceLease
     from vs_sandbox.docker_cli import DockerCli, SubprocessDockerCli
+    from vs_sandbox.docker_networks import (
+        NETWORKS_ENV as DOCKER_NETWORKS_ENV,
+    )
+    from vs_sandbox.docker_networks import (
+        DockerNetworkSettingError,
+        DockerNetworkUnavailableError,
+        MacAddress,
+        NetworkAttachment,
+        parse_network_attachments,
+    )
     from vs_sandbox.docker_sandbox import AGENT_HOME, RUN_ID_LABEL, DockerSandbox
     from vs_sandbox.docker_states import (
         INITIAL_CONTAINER_LIFE,
@@ -160,6 +170,7 @@ __all__ = [
     "CONTAINER_RUNTIME_TOOLCHAIN",
     "DOCKER_COMPOSE_VERSION",
     "DOCKER_ENGINE_VERSION",
+    "DOCKER_NETWORKS_ENV",
     "GO_TOOLCHAIN",
     "GO_TOOLCHAIN_VERSION",
     "INITIAL_CONTAINER_LIFE",
@@ -201,6 +212,8 @@ __all__ = [
     "DeviceLease",
     "DockerCli",
     "DockerCommandRunner",
+    "DockerNetworkSettingError",
+    "DockerNetworkUnavailableError",
     "DockerSandbox",
     "DockerStepContainers",
     "EnvironmentBindMount",
@@ -224,7 +237,9 @@ __all__ = [
     "LocalBackend",
     "LocalFeature",
     "LocalShellRunner",
+    "MacAddress",
     "NestedDaemonError",
+    "NetworkAttachment",
     "NvidiaSmiTelemetry",
     "ProjectPathPolicy",
     "ProjectPathPolicyError",
@@ -267,6 +282,7 @@ __all__ = [
     "parse_feature_metadata",
     "parse_gpu_info_output",
     "parse_gpu_process_output",
+    "parse_network_attachments",
     "pick_gpu",
     "plan_feature_build",
     "register_compute_backend",
@@ -411,6 +427,12 @@ _LAZY_EXPORTS = {
     "exposed_grant": ("operator_root", "exposed_grant"),
     "operator_root": ("operator_root", "operator_root"),
     "LocalShellRunner": ("local_shell", "LocalShellRunner"),
+    "DockerNetworkSettingError": ("docker_networks", "DockerNetworkSettingError"),
+    "DockerNetworkUnavailableError": ("docker_networks", "DockerNetworkUnavailableError"),
+    "MacAddress": ("docker_networks", "MacAddress"),
+    "NetworkAttachment": ("docker_networks", "NetworkAttachment"),
+    "DOCKER_NETWORKS_ENV": ("docker_networks", "NETWORKS_ENV"),
+    "parse_network_attachments": ("docker_networks", "parse_network_attachments"),
     "ensure_model_volume": ("modal_model_setup", "ensure_model_volume"),
 }
 

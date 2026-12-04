@@ -419,6 +419,30 @@ If the host's Docker daemon does not register the `sysbox-runc` runtime, the
 run fails before building any image, naming the missing runtime and the key.
 There is no fallback to the host socket or to a plain container.
 
+### Agent container networks
+
+A tool in the task image may be licensed to a machine by a network interface's
+MAC address (AMD Vitis's node-locked licenses are one). Docker gives each
+container a new random MAC, so set `VIBESYS_DOCKER_NETWORKS` on the machine to
+the Docker networks every agent container joins, fixing the licensed MAC on an
+internal one:
+
+```bash
+docker network create vibesys-egress
+docker network create --internal vibesys-license
+export VIBESYS_DOCKER_NETWORKS=vibesys-egress,vibesys-license@02:00:00:f9:a1:35
+```
+
+Entries are `NAME` or `NAME@MAC`, separated by commas. The container reaches
+the outside through the networks without a fixed MAC. Every agent container
+carries the fixed address, and containers sharing one address on a network
+that carries traffic disrupt each other, so a container that fixes a MAC on a
+network that is not `--internal`, or names a network that does not exist, is
+refused before it is created, naming the network. The networks are the
+operator's: VibeSys never creates or removes them. The setting is the
+machine's, not the run's, so it is not recorded and a resumed run reads it
+again. Unset, containers join Docker's default network.
+
 ## Compute Backend
 
 A task declares the compute backends it targets, as a top-level key of its

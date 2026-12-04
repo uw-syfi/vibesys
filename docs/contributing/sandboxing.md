@@ -89,6 +89,7 @@ Never rely on a provider flag for isolation. See
 | Variable | Effect |
 | --- | --- |
 | `VIBESYS_AGENT_SANDBOX` | Linux mechanism: `auto` (default) and `bwrap` require bubblewrap, `landlock` opts in to the weaker backend. `0`, `false`, `off`, `no` request no confinement. Other values are rejected. |
+| `VIBESYS_DOCKER_NETWORKS` | Docker networks every agent container joins instead of Docker's default one, as comma-separated `NAME` or `NAME@MAC` entries; `@MAC` fixes the container's address on that network, which must be `--internal`. Read when a `DockerSandbox` is built; see [Agent container networks](../running-vibesys.md#agent-container-networks). |
 | `VIBESYS_AGENT_SANDBOX_ALLOW` | `os.pathsep`-separated host paths granted to the agent read-only, in addition to the default resources. Host runs only; container mounts come from the run environment. |
 
 Disabling is honored only when the caller does not require enforcement. Every

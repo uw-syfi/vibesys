@@ -30,6 +30,11 @@ from vs_sandbox.docker_cli import (
     ExecStopEvidence,
     parse_exec_stop_reply,
 )
+from vs_sandbox.docker_networks import (
+    network_run_arguments,
+    operator_network_attachments,
+    require_attachable,
+)
 from vs_sandbox.docker_states import (
     INITIAL_CONTAINER_LIFE,
     RemovalReading,
@@ -49,6 +54,7 @@ if TYPE_CHECKING:
     import signal
     from collections.abc import Iterable, Mapping, Sequence
 
+    from vs_sandbox.docker_networks import NetworkAttachment
     from vs_sandbox.docker_states import ContainerLife
     from vs_sandbox.execution import CommandResult
     from vs_sandbox.host_resources import HostResource
@@ -380,6 +386,7 @@ class DockerSandbox(WorkspaceSandbox):
         same_path_workspace: bool = False,
         run_id: str | None = None,
         operator_root: Path | None = None,
+        networks: Sequence[NetworkAttachment] | None = None,
     ) -> None:
         """Initialize Docker sandbox configuration.
 
@@ -475,6 +482,16 @@ class DockerSandbox(WorkspaceSandbox):
                 reach (:mod:`vs_sandbox.operator_root`); this process's own by
                 default. A mount that reaches it raises
                 ``SandboxUnavailableError``.
+            networks: The Docker networks the container joins, each with an
+                optional fixed MAC address (:mod:`vs_sandbox.docker_networks`).
+                ``None`` (the default) takes the operator's
+                ``VIBESYS_DOCKER_NETWORKS`` from this process's environment,
+                read once here; an empty sequence joins Docker's default
+                network. A malformed setting raises
+                ``DockerNetworkSettingError`` here, and :meth:`start` raises
+                ``DockerNetworkUnavailableError`` before creating a container
+                when a network is missing, or carries a fixed MAC address
+                without being internal.
         """
         if docker_in_docker and (gpus is not None or devices):
             message = (
@@ -492,6 +509,9 @@ class DockerSandbox(WorkspaceSandbox):
         self._host_workspace = host_workspace
         self._docker_in_docker = docker_in_docker
         self._run_id = run_id
+        self._networks: tuple[NetworkAttachment, ...] = (
+            operator_network_attachments(os.environ) if networks is None else tuple(networks)
+        )
         #: Where the workspace is mounted in the container.
         self._container_root = workspace_container_root(
             host_workspace, same_path=docker_in_docker or same_path_workspace
@@ -613,6 +633,7 @@ class DockerSandbox(WorkspaceSandbox):
         ]
         cmd.extend(self._label_arguments())
         cmd.extend(self._container_runtime_arguments())
+        cmd.extend(network_run_arguments(self._networks))
         cmd.extend(self._memory_arguments())
         # PID 1 is `sleep infinity`, which ignores SIGTERM as an init-less PID 1,
         # so `docker stop` would wait out its grace period and SIGKILL it. The
@@ -689,6 +710,7 @@ class DockerSandbox(WorkspaceSandbox):
         """
         if self._docker_in_docker:
             require_sysbox_runtime(self._docker)
+        require_attachable(self._docker, self._networks)
         self._container_name = f"vibesys-{uuid.uuid4().hex[:12]}"
         cmd = self._start_command()
 
@@ -777,6 +799,15 @@ class DockerSandbox(WorkspaceSandbox):
             # sandbox's metadata file stays exactly as it was.
             self._metadata["docker_in_docker"] = True
             self._metadata["container_root"] = self._container_root
+        if self._networks:
+            # Recorded only when the operator named networks, as above.
+            self._metadata["networks"] = [
+                [
+                    attachment.network,
+                    None if attachment.mac_address is None else attachment.mac_address.value,
+                ]
+                for attachment in self._networks
+            ]
         self._save_metadata()
 
         self._remap_agent_user(container_id)

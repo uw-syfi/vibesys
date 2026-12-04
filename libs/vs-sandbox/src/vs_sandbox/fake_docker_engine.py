@@ -181,6 +181,8 @@ class FakeContainer:
     """Each bind mount as ``container path -> host path``."""
     read_only_mounts: frozenset[str] = frozenset()
     """The container paths of ``mounts`` that were mounted ``:ro``."""
+    networks: Mapping[str, str | None] = field(default_factory=dict)
+    """Each network the container joined, with the MAC address fixed on it, if any."""
 
 
 @dataclass(slots=True)
@@ -195,6 +197,18 @@ class _Container:
     nested_daemon_started: bool = False
     markers: list[str] = field(default_factory=list)
     env: dict[str, str] = field(default_factory=dict)
+    networks: dict[str, str | None] = field(default_factory=dict)
+
+
+def _run_networks(arguments: tuple[str, ...]) -> dict[str, str | None]:
+    """Return the ``--network name=N[,mac-address=M]`` attachments of a ``docker run``."""
+    networks: dict[str, str | None] = {}
+    for index, argument in enumerate(arguments[:-1]):
+        if argument != "--network":
+            continue
+        options = dict(part.partition("=")[::2] for part in arguments[index + 1].split(","))
+        networks[options["name"]] = options.get("mac-address")
+    return networks
 
 
 def _run_env(arguments: tuple[str, ...]) -> dict[str, str]:
@@ -307,6 +321,7 @@ class FakeDockerEngine:
         self._state_dir = state_dir
         self._agent_ids = agent_ids
         self._runtimes = tuple(runtimes)
+        self._networks: dict[str, bool] = {}
         self._memory_total: int | None = DEFAULT_MEMORY_TOTAL
         self._nested_daemons_start = nested_daemons_start
         self._containers: dict[str, _Container] = {}
@@ -329,6 +344,7 @@ class FakeDockerEngine:
                 container.running,
                 dict(container.mounts),
                 container.read_only_mounts,
+                dict(container.networks),
             )
             for identifier, container in self._containers.items()
         )
@@ -353,6 +369,14 @@ class FakeDockerEngine:
         Each answers exit ``-9`` with no output, and the container stays.
         """
         self._removals_lost = count
+
+    def holds_network(self, name: str, *, internal: bool) -> None:
+        """Create Docker network *name*, internal or not.
+
+        ``docker run --network`` and ``docker network inspect`` fail for any
+        network the daemon does not hold, as the daemon does.
+        """
+        self._networks[name] = internal
 
     def report_memory(self, total: int | None) -> None:
         """Have ``docker info`` report *total* bytes of host memory; ``None`` fails to report it."""
@@ -405,6 +429,8 @@ class FakeDockerEngine:
                 return self._list(arguments)
             case "info":
                 return self._info(arguments)
+            case "network":
+                return self._network(arguments)
             case other:
                 message = f"FakeDockerEngine does not model `docker {other}`"
                 raise AssertionError(message)
@@ -421,6 +447,19 @@ class FakeDockerEngine:
             case _:
                 runtimes = {name: {"path": name} for name in self._runtimes}
                 return subprocess.CompletedProcess(arguments, 0, json.dumps(runtimes) + "\n", "")
+
+    def _network(self, arguments: tuple[str, ...]) -> DockerResult:
+        """Answer ``docker network inspect --format {{.Internal}} NAME``."""
+        match arguments[2:]:
+            case ("inspect", "--format", "{{.Internal}}", name) if name in self._networks:
+                return docker_result(stdout=f"{str(self._networks[name]).lower()}\n")
+            case ("inspect", "--format", "{{.Internal}}", name):
+                return docker_result(
+                    returncode=1, stderr=f"Error response from daemon: network {name} not found\n"
+                )
+            case _:
+                message = f"FakeDockerEngine does not model `docker {' '.join(arguments[1:])}`"
+                raise AssertionError(message)
 
     def spawn(self, argv: Sequence[str]) -> PipedProcess:
         """Start a ``docker exec`` whose program survives its client's death."""
@@ -483,6 +522,14 @@ class FakeDockerEngine:
                 workdir = arguments[index + 1]
             elif argument == "--runtime":
                 runtime = arguments[index + 1]
+        networks = _run_networks(arguments)
+        missing = [network for network in networks if network not in self._networks]
+        if missing:
+            stderr = (
+                "docker: Error response from daemon: failed to set up container networking:"
+                f" network {missing[0]} not found\n"
+            )
+            return docker_result(returncode=_RUN_ERROR_EXIT, stderr=stderr)
         if runtime is not None and runtime not in self._runtimes:
             stderr = (
                 f"docker: Error response from daemon: unknown or invalid runtime name: {runtime}.\n"
@@ -490,7 +537,7 @@ class FakeDockerEngine:
             return subprocess.CompletedProcess(arguments, _RUN_ERROR_EXIT, "", stderr)
         identifier = uuid.uuid4().hex + uuid.uuid4().hex
         self._containers[identifier] = _Container(
-            mounts, read_only, workdir, name, labels, runtime, env=env
+            mounts, read_only, workdir, name, labels, runtime, env=env, networks=networks
         )
         if self._runs_lost_after_creating:
             if self._runs_lost_after_creating.pop(0):
