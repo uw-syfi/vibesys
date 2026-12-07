@@ -7,12 +7,13 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from scripts.published_skills.plugins import PLUGIN_SKILLS
-from scripts.published_skills.skills import PUBLISHED_ROOT, discover
+from scripts.published_skills.skills import NAME_PATTERN, PUBLISHED_ROOT, discover
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
 MANIFEST_PATH = Path(".claude-plugin/marketplace.json")
+ANTIGRAVITY_MANIFEST_PATH = PUBLISHED_ROOT / ".antigravity-plugin/plugin.json"
 PLUGIN_SOURCE = f"./{PUBLISHED_ROOT.as_posix()}"
 
 
@@ -20,18 +21,18 @@ class ManifestError(ValueError):
     """The committed manifest cannot be read or lacks what the generator relies on."""
 
 
-def _load(root: Path) -> dict[str, object]:
-    path = root / MANIFEST_PATH
+def _load(root: Path, manifest_path: Path = MANIFEST_PATH) -> dict[str, object]:
+    path = root / manifest_path
     try:
         loaded = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
-        message = f"{MANIFEST_PATH.as_posix()}: missing; create it with the plugin entry first"
+        message = f"{manifest_path.as_posix()}: missing; create it with the plugin entry first"
         raise ManifestError(message) from None
     except json.JSONDecodeError as exc:
-        message = f"{MANIFEST_PATH.as_posix()}: not valid JSON ({exc})"
+        message = f"{manifest_path.as_posix()}: not valid JSON ({exc})"
         raise ManifestError(message) from exc
     if not isinstance(loaded, dict):
-        message = f"{MANIFEST_PATH.as_posix()}: the top level must be an object"
+        message = f"{manifest_path.as_posix()}: the top level must be an object"
         raise ManifestError(message)
     return loaded
 
@@ -135,5 +136,45 @@ def check_manifest(
         return []
     return [
         f"{MANIFEST_PATH.as_posix()}: out of date with `skills/`; "
+        "run `python3 -m scripts.published_skills --write` and commit the result"
+    ]
+
+
+def _check_antigravity_entry(manifest: dict[str, object]) -> None:
+    name = manifest.get("name")
+    if not isinstance(name, str) or not NAME_PATTERN.match(name):
+        message = (
+            f"{ANTIGRAVITY_MANIFEST_PATH.as_posix()}: `name` must be lowercase letters, "
+            "digits and hyphens"
+        )
+        raise ManifestError(message)
+    version = manifest.get("version")
+    if not isinstance(version, str) or not version:
+        message = (
+            f"{ANTIGRAVITY_MANIFEST_PATH.as_posix()}: needs an explicit `version`; "
+            "without one every commit looks like an update"
+        )
+        raise ManifestError(message)
+
+
+def render_antigravity_manifest(root: Path) -> str:
+    """The committed Antigravity plugin manifest with its skill list regenerated from the tree."""
+    manifest = _load(root, ANTIGRAVITY_MANIFEST_PATH)
+    _check_antigravity_entry(manifest)
+    manifest["skills"] = [skill.path for skill in discover(root)]
+    return json.dumps(manifest, indent=2) + "\n"
+
+
+def check_antigravity_manifest(root: Path) -> list[str]:
+    """Findings for an Antigravity plugin manifest that differs from the tree; empty if current."""
+    try:
+        expected = render_antigravity_manifest(root)
+    except ManifestError as exc:
+        return [str(exc)]
+    actual = (root / ANTIGRAVITY_MANIFEST_PATH).read_text(encoding="utf-8")
+    if actual == expected:
+        return []
+    return [
+        f"{ANTIGRAVITY_MANIFEST_PATH.as_posix()}: out of date with `skills/`; "
         "run `python3 -m scripts.published_skills --write` and commit the result"
     ]

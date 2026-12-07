@@ -7,9 +7,12 @@ import sys
 from pathlib import Path
 
 from scripts.published_skills.manifest import (
+    ANTIGRAVITY_MANIFEST_PATH,
     MANIFEST_PATH,
     ManifestError,
+    check_antigravity_manifest,
     check_manifest,
+    render_antigravity_manifest,
     render_manifest,
 )
 from scripts.published_skills.named_files import check_min_cli_version, check_named_files
@@ -30,13 +33,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.write:
         try:
             text = render_manifest(REPOSITORY)
+            antigravity_text = render_antigravity_manifest(REPOSITORY)
         except ManifestError as exc:
             sys.stderr.write(f"{exc}\n")
             return 1
         (REPOSITORY / MANIFEST_PATH).write_text(text, encoding="utf-8")
+        (REPOSITORY / ANTIGRAVITY_MANIFEST_PATH).write_text(antigravity_text, encoding="utf-8")
         return 0
     findings = [
         *check_manifest(REPOSITORY),
+        *check_antigravity_manifest(REPOSITORY),
         *map(str, check_skills(REPOSITORY)),
         *map(str, check_named_files(REPOSITORY)),
         *map(str, check_min_cli_version(REPOSITORY)),

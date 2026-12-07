@@ -13,15 +13,18 @@ import pytest
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 from scripts.published_skills import (
+    ANTIGRAVITY_MANIFEST_PATH,
     HARNESS_HEADINGS,
     MANIFEST_PATH,
     PLUGIN_SKILLS,
     SPEC_FIELDS,
     VIBESYS_TOOL_NAMES,
     ManifestError,
+    check_antigravity_manifest,
     check_manifest,
     check_skills,
     discover,
+    render_antigravity_manifest,
     render_manifest,
 )
 from scripts.published_skills.__main__ import REPOSITORY
@@ -75,6 +78,21 @@ def _skill_with_fields(root: Path, relative: str, fields: str) -> None:
 def _manifest(root: Path, manifest: object = MANIFEST) -> None:
     (root / MANIFEST_PATH).parent.mkdir(parents=True, exist_ok=True)
     (root / MANIFEST_PATH).write_text(json.dumps(manifest, indent=2) + "\n")
+
+
+ANTIGRAVITY_MANIFEST = {
+    "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+    "name": "vibesys",
+    "displayName": "VibeSys",
+    "version": "0.1.0",
+    "description": "Test Antigravity plugin.",
+    "skills": [],
+}
+
+
+def _antigravity_manifest(root: Path, manifest: object = ANTIGRAVITY_MANIFEST) -> None:
+    (root / ANTIGRAVITY_MANIFEST_PATH).parent.mkdir(parents=True, exist_ok=True)
+    (root / ANTIGRAVITY_MANIFEST_PATH).write_text(json.dumps(manifest, indent=2) + "\n")
 
 
 def _messages(root: Path) -> list[str]:
@@ -596,6 +614,85 @@ def test_the_tool_name_list_matches_the_product_constants() -> None:
     assert set(VIBESYS_TOOL_NAMES) == {SUBMIT_TOOL, VALIDATE_WAIT_TOOL, READ_QUEUE_STATUS_TOOL}
 
 
+def test_render_antigravity_manifest_replaces_only_the_skill_list(tmp_path: Path) -> None:
+    _skill(tmp_path, "search/optimize")
+    _skill(tmp_path, "domains/kernel-performance")
+    _antigravity_manifest(tmp_path, {**ANTIGRAVITY_MANIFEST, "description": "kept"})
+
+    rendered = json.loads(render_antigravity_manifest(tmp_path))
+
+    assert rendered["description"] == "kept"
+    assert rendered["version"] == "0.1.0"
+    assert rendered["skills"] == ["./domains/kernel-performance", "./search/optimize"]
+
+
+@settings(suppress_health_check=TMP)
+@given(names=st.sets(NAMES, min_size=1, max_size=5))
+def test_a_written_antigravity_manifest_checks_clean_and_tree_changes_make_it_stale(
+    tmp_path_factory: pytest.TempPathFactory, names: set[str]
+) -> None:
+    root = tmp_path_factory.mktemp("repo")
+    for name in names:
+        _skill(root, f"domains/{name}")
+    _antigravity_manifest(root)
+    (root / ANTIGRAVITY_MANIFEST_PATH).write_text(render_antigravity_manifest(root))
+
+    assert check_antigravity_manifest(root) == []
+
+    _skill(root, "domains/zz-added")
+    stale = check_antigravity_manifest(root)
+    assert len(stale) == 1
+    assert ANTIGRAVITY_MANIFEST_PATH.as_posix() in stale[0]
+    assert "--write" in stale[0]
+
+
+def test_a_hand_edited_antigravity_skill_list_is_reported(tmp_path: Path) -> None:
+    _skill(tmp_path, "search/optimize")
+    _antigravity_manifest(tmp_path)
+    (tmp_path / ANTIGRAVITY_MANIFEST_PATH).write_text(render_antigravity_manifest(tmp_path))
+    assert check_antigravity_manifest(tmp_path) == []
+    manifest = json.loads((tmp_path / ANTIGRAVITY_MANIFEST_PATH).read_text())
+    manifest["skills"].append("./domains/ghost")
+    _antigravity_manifest(tmp_path, manifest)
+
+    assert len(check_antigravity_manifest(tmp_path)) == 1
+
+
+def test_a_missing_or_malformed_antigravity_manifest_is_reported(tmp_path: Path) -> None:
+    assert "missing" in check_antigravity_manifest(tmp_path)[0]
+    (tmp_path / ANTIGRAVITY_MANIFEST_PATH).parent.mkdir(parents=True)
+    (tmp_path / ANTIGRAVITY_MANIFEST_PATH).write_text("{")
+    assert "not valid JSON" in check_antigravity_manifest(tmp_path)[0]
+    with pytest.raises(ManifestError):
+        render_antigravity_manifest(tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("edit", "mention"),
+    [
+        (lambda m: m.update(name=""), "lowercase letters, digits and hyphens"),
+        (lambda m: m.update(name="Bad_Name"), "lowercase letters, digits and hyphens"),
+        (lambda m: m.pop("name"), "lowercase letters, digits and hyphens"),
+        (lambda m: m.update(version=""), "explicit `version`"),
+        (lambda m: m.pop("version"), "explicit `version`"),
+    ],
+    ids=["empty-name", "invalid-name", "no-name", "empty-version", "no-version"],
+)
+def test_an_antigravity_manifest_the_generator_cannot_trust_is_reported(
+    tmp_path: Path, edit: Callable[[dict[str, object]], object], mention: str
+) -> None:
+    manifest = json.loads(json.dumps(ANTIGRAVITY_MANIFEST))
+    edit(manifest)
+    _antigravity_manifest(tmp_path, manifest)
+
+    findings = check_antigravity_manifest(tmp_path)
+
+    assert len(findings) == 1
+    assert ANTIGRAVITY_MANIFEST_PATH.as_posix() in findings[0]
+    assert mention in findings[0]
+
+
 def test_the_committed_manifest_and_every_published_skill_pass() -> None:
     assert check_manifest(REPOSITORY) == []
+    assert check_antigravity_manifest(REPOSITORY) == []
     assert _messages(REPOSITORY) == []
