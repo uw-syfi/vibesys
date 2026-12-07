@@ -35,6 +35,6 @@ timeout_seconds = 10800
 domain = "kernel-writing"
 
 [catalogue.hardware]
-accelerator = "AMD Artix-7 35T FPGA (Basys 3)"
+accelerator = "CPU"
 count = 1
-vendor = "amd"
+vendor = "cpu"

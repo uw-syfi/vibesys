@@ -1,6 +1,6 @@
 /**
  * Generated from examples/registry.toml by scripts/generate_desktop_examples.py. Do not edit.
- * source-sha256: b9a182bd995f7cd0eedaa93a42813516386ae19b2f783db08b3ce90f809816d1
+ * source-sha256: aa3e3c4d77050054e363cf704f264bc82476f2c2a58b8a098c409e51e907d409
  */
 
 export type RegisteredExampleCategory = "data-structures" | "database" | "fpga-hls" | "kernels" | "microservices" | "model-serving";
