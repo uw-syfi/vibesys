@@ -57,16 +57,24 @@ def docker_memory_total(docker: DockerCli) -> int | None:
 
 
 class ContainerMemoryCap:
-    """The cap every container a compute backend starts shares, asked of the Docker host once."""
+    """The cap every container a compute backend starts shares, asked of the Docker host once.
 
-    def __init__(self, docker: DockerCli) -> None:
-        """Ask *docker* for the host's memory on the first :meth:`limit`."""
+    A host can cap container memory itself: a site ``docker`` wrapper that sets each
+    container's limit refuses a run that passes ``--memory``. On such a host the operator
+    turns the cap off, and then no container is capped and the host is never asked.
+    """
+
+    def __init__(self, docker: DockerCli, *, enabled: bool = True) -> None:
+        """Ask *docker* for the host's memory on the first :meth:`limit`, unless not *enabled*."""
         self._docker = docker
-        self._resolved = False
+        self._resolved = not enabled
         self._limit: int | None = None
 
     def limit(self) -> int | None:
-        """The bytes one container may use, or ``None`` when the host did not report its memory."""
+        """The bytes one container may use, or ``None`` when uncapped.
+
+        A container is uncapped when the cap is off or the host did not report its memory.
+        """
         if not self._resolved:
             total = docker_memory_total(self._docker)
             self._limit = None if total is None else container_memory_limit(total)

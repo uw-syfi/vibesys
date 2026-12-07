@@ -58,6 +58,7 @@ class LocalBackend:
         docker: DockerCli,
         threads: Threads,
         launcher: PipedProcessLauncher,
+        container_memory_cap: bool = True,
     ) -> None:
         """Configure the Metal or CPU backend from its platform identity."""
         self.name = name
@@ -73,7 +74,7 @@ class LocalBackend:
         self._lprint = log or print
         self.image = image
         self._docker = docker
-        self._memory = ContainerMemoryCap(docker)
+        self._memory = ContainerMemoryCap(docker, enabled=container_memory_cap)
         self._threads = threads
         self._launcher = launcher
         # No accelerator to pick — kept for protocol parity with other backends
@@ -188,6 +189,7 @@ def metal_backend(  # noqa: PLR0913
     clock: Clock,
     probe: CommandProbe,
     events: object | None = None,
+    container_memory_cap: bool = True,
 ) -> LocalBackend:
     """Apple Silicon / Metal backend (local execution only); it records no timestamps."""
     del clock, probe, events  # no timestamps; no device to watch for contention
@@ -199,6 +201,7 @@ def metal_backend(  # noqa: PLR0913
         docker=docker,
         threads=threads,
         launcher=launcher,
+        container_memory_cap=container_memory_cap,
     )
 
 
@@ -216,6 +219,7 @@ def cpu_backend(  # noqa: PLR0913
     clock: Clock,
     probe: CommandProbe,
     events: object | None = None,
+    container_memory_cap: bool = True,
 ) -> LocalBackend:
     """CPU-only backend (no GPU; CPU-bound targets like KV stores / servers); no timestamps."""
     del clock, probe, events  # no timestamps; no device to watch for contention
@@ -227,4 +231,5 @@ def cpu_backend(  # noqa: PLR0913
         docker=docker,
         threads=threads,
         launcher=launcher,
+        container_memory_cap=container_memory_cap,
     )
