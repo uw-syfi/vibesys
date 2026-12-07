@@ -1,8 +1,9 @@
 # Skills
 
-Everything in this directory is published as eight plugins and as a set of Agent Skills, and
-nothing outside it is. Claude Code and Codex copy a plugin's source directory when they
-install it, so a skill that lives elsewhere in the repository cannot reach a user.
+Everything in this directory is published as eight Claude Code / Codex plugins, an Antigravity
+plugin, and a set of Agent Skills, and nothing outside it is. Claude Code, Codex and Antigravity
+copy a plugin's source directory when they install it, so a skill that lives elsewhere in the
+repository cannot reach a user.
 
 ## Install
 
@@ -14,7 +15,7 @@ Pick the tool you run. Each reads the same skills.
 | Codex | `codex plugin marketplace add uw-syfi/vibesys`, then `codex plugin add <plugin>@vibesys` | `<plugin>:optimize` |
 | Any agent, through [`npx skills`](https://github.com/vercel-labs/skills) | `npx skills add uw-syfi/vibesys/skills --skill '*' --agent <agent>` | `optimize` |
 | opencode | `npx skills` as above, or copy the skill folders side by side into `.opencode/skills/` (or `~/.config/opencode/skills/`) | `optimize` |
-| Antigravity | `npx skills` as above, or copy the skill folders side by side into `.agents/skills/` (or `~/.gemini/config/skills/`) | `optimize` |
+| Antigravity | `agy plugin install https://github.com/uw-syfi/vibesys/tree/main/skills` (or `agy plugin install ./skills` from a checkout) | `optimize` |
 
 Every plugin installs from the one source directory and differs only by the skills it lists:
 
@@ -80,9 +81,9 @@ skill's message checker also needs Python 3.10 or newer. Nothing needs the VibeS
 The search skills are harness-neutral. A harness is the program running the agent loop (Claude
 Code, Codex, opencode, Antigravity, ...), not the model. The skills describe abstract capabilities; a skill that
 needs any carries `references/harness/<harness>.md`, and its `SKILL.md` points there in one
-sentence. Skills with no harness need have no such folder. The plugin packaging
-(`.claude-plugin/`) is Claude Code's delivery format, which Codex and `npx skills` also read, and
-is the only Claude-specific part outside those folders.
+sentence. Skills with no harness need have no such folder. The plugin packaging (`.claude-plugin/` for Claude Code, Codex and `npx skills`, and
+`skills/.antigravity-plugin/` for Antigravity) is the only harness-specific part outside those
+folders.
 
 The VibeSys orchestrator is a harness in this sense too: it hosts the lead and starts every subagent through MCP tools, on either Claude Code or Codex, so its file replaces the per-harness choice whenever `VIBESYS_RUN` is set.
 
@@ -127,18 +128,22 @@ them is published.
 
 `.claude-plugin/marketplace.json` declares the eight plugins above, each with the source `./skills`.
 Claude Code and Codex install from it, and `npx skills` uses it to find the skills inside vendored
-packs. Each plugin's `skills` list is generated from the tree and the plugin table in
-`scripts/published_skills/plugins.py`: a skill belongs to a plugin when its folder is, or lies
-under, one of the plugin's folders. A skill may be listed by several plugins (the kernel skills
-that no backend owns are listed by all three kernels plugins), but every skill must belong to at
-least one, and every folder in the table must match a skill. A `name`, `description`, `version`
-and `strict` are written by hand: without a `version`, every commit would look like a plugin
-update.
+packs. `skills/.antigravity-plugin/plugin.json` packages the same `skills/` directory as one
+Antigravity plugin (`vibesys`) listing every published skill under `skills/` (Antigravity installs
+a single plugin directory directly rather than from a third-party marketplace, and loads skills on
+demand via progressive disclosure). Each plugin's `skills` list is generated from the tree and the
+plugin table in `scripts/published_skills/plugins.py`: a skill belongs to a plugin when its folder
+is, or lies under, one of the plugin's folders. A skill may be listed by several plugins (the
+kernel skills that no backend owns are listed by all three kernels plugins), but every skill must
+belong to at least one, and every folder in the table must match a skill. A `name`, `description`,
+`version` and `strict` are written by hand: without a `version`, every commit would look like a
+plugin update.
 
 ```bash
-python3 -m scripts.published_skills --write   # regenerate the skill lists after adding or removing a skill
-python3 -m scripts.published_skills           # what CI runs: manifest is current, every skill passes
-claude plugin validate .                      # Claude Code's own check of the manifest
+python3 -m scripts.published_skills --write   # regenerate the manifests' skill lists after adding or removing a skill
+python3 -m scripts.published_skills           # what CI runs: manifests are current, every skill passes
+claude plugin validate .                      # Claude Code's own check of the marketplace manifest
+agy plugin validate ./skills                  # Antigravity's own check of the plugin manifest
 ```
 
 The check fails when the manifest differs from the tree, when its plugin entries are not exactly
@@ -161,4 +166,6 @@ release that changes files under `skills/`, including fixes to scripts and instr
 to a skill listed by several plugins bumps each of them. Use a patch bump for compatible
 fixes, a minor bump for new capabilities, and a major bump for incompatible contracts.
 The generator preserves these manually chosen versions; CI checks the generated lists,
-not release intent. Without a bump, installed Claude Code and Codex caches may retain the old payload.
+not release intent. Bump `skills/.antigravity-plugin/plugin.json` whenever any published skill
+changes as well. Without a bump, installed Claude Code, Codex and Antigravity caches may retain
+the old payload.

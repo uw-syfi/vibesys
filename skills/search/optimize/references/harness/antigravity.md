@@ -46,10 +46,18 @@ wake the session. Never use a shell `sleep` command as a timer or poll `manage_t
 
 ## Packaging
 
-Antigravity reads Agent Skills from `.agents/skills/` (and `.agent/skills/`) in the project and
-from `~/.gemini/config/skills/` globally. Copy the `search/` skill folders, and the domain
-skills the task needs, side by side into one of them, or install them with `npx skills`. Skills
-carry no plugin prefix: read `vibesys:measure` as the skill `measure`. Start the loop with
-`/optimize <task> [--fanout N]` or by asking for the `optimize` skill with its arguments. Run
-the lead in an interactive session (`agy` CLI, Antigravity App, or Antigravity IDE) so reactive
-wakeups continue across turns.
+Install VibeSys as an Antigravity plugin directly from the repository's `skills/` directory
+(`skills/.antigravity-plugin/plugin.json`), which bundles both `search/` and all `domains/`
+skills:
+
+```bash
+agy plugin install https://github.com/uw-syfi/vibesys/tree/main/skills
+```
+
+From a local checkout, run `agy plugin install ./skills`. Installed plugins live under
+`~/.gemini/config/plugins/vibesys/`. Antigravity also reads bare Agent Skills from
+`.agents/skills/` (and `.agent/skills/`) in the project or `~/.gemini/config/skills/` globally
+(for example via `npx skills`). Skills carry no plugin prefix: read `vibesys:measure` as the
+skill `measure`. Start the loop with `/optimize <task> [--fanout N]` or by asking for the
+`optimize` skill with its arguments. Run the lead in an interactive session (`agy` CLI,
+Antigravity App, or Antigravity IDE) so reactive wakeups continue across turns.

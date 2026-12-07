@@ -521,7 +521,7 @@ validated message; the other rows are what the parts above replace.
 | --- | --- | --- | --- |
 | bundle layout | `release.json`, a `ReleaseManifest` | `release.proto` | typed |
 | release index, checksums, asset names, installer settings | one token each, read by `sh` | `install.sh` | exempt, bootstrap |
-| harness plugin manifest | `marketplace.json` | the agent harness | external; three readers today |
+| harness plugin manifest | `marketplace.json`, `skills/.antigravity-plugin/plugin.json` | the agent harness | external; four readers today |
 
 ### External
 

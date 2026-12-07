@@ -41,7 +41,7 @@ broadly, with each task defining what must remain correct and what to optimize.
 
 ## Quickstart
 
-VibeSys is available as a plugin for Claude Code and Codex. In Claude Code, for example:
+VibeSys is available as a plugin for Claude Code, Codex, and Antigravity. In Claude Code, for example:
 
 ```bash
 claude plugin marketplace add uw-syfi/vibesys
@@ -60,8 +60,9 @@ Then ask your agent to create a task describing your optimization goal and corre
 To write a single-launch megakernel for a model step, add `--megakernel-divide-and-conquer` to
 `/vibesys:optimize`; see [Writing Megakernels](docs/megakernel-divide-and-conquer.md).
 
-See the [skills installation guide](skills/README.md#install) for Codex,
-`npx skills`, and domain plugins for databases, microservices, native command-line tools, and kernels.
+See the [skills installation guide](skills/README.md#install) for Codex, Antigravity
+(`agy plugin install https://github.com/uw-syfi/vibesys/tree/main/skills`), `npx skills`, and
+domain plugins for databases, microservices, native command-line tools, and kernels.
 
 To run managed optimizations with `vibesys-client` instead, see
 [Install for managed runs](orchestrator/README.md#install-for-managed-runs). To remove it, see
