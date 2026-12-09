@@ -326,12 +326,18 @@ def test_the_trailer_block_matches_git_interpret_trailers(
 # --- check-range -------------------------------------------------------------------------------
 
 
-class Repo:
-    """A real repository that commits with stated messages."""
+# A project's repository may be made with either of git's object formats, whose commit ids are 40
+# and 64 hexadecimal digits; the schema and the hook do not care which.
+OBJECT_FORMATS = ("sha1", "sha256")
 
-    def __init__(self, root: Path) -> None:
+
+class Repo:
+    """A real repository of an object format that commits with stated messages."""
+
+    def __init__(self, root: Path, object_format: str = "sha1") -> None:
         self.root = root
-        git(root, "init", "-q", "-b", "main")
+        git(root, "init", "-q", "-b", "main", f"--object-format={object_format}")
+        assert git(root, "rev-parse", "--show-object-format").strip() == object_format
         (root / "base").write_text("base")
         git(root, "add", "base")
         git(root, "commit", "-q", "-m", "base commit")
@@ -358,9 +364,9 @@ class Repo:
         return cli("check-range", spec, "--repo", str(self.root), *extra)
 
 
-@pytest.fixture
-def repo_of_commits(tmp_path: Path) -> Repo:
-    return Repo(tmp_path)
+@pytest.fixture(params=OBJECT_FORMATS)
+def repo_of_commits(tmp_path: Path, request: pytest.FixtureRequest) -> Repo:
+    return Repo(tmp_path, request.param)
 
 
 def test_check_range_accepts_wip_commits_below_a_full_passing_head(repo_of_commits: Repo) -> None:
@@ -461,10 +467,10 @@ def test_check_range_needs_a_real_nonempty_range(repo_of_commits: Repo) -> None:
 
 
 class Optimization:
-    """A repository with a user hook and one linked worktree."""
+    """A repository of an object format with a user hook and one linked worktree."""
 
-    def __init__(self, root: Path) -> None:
-        self.repo = Repo(root)
+    def __init__(self, root: Path, object_format: str = "sha1") -> None:
+        self.repo = Repo(root, object_format)
         self.root = root
         self.worktree = root.parent / f"{root.name}-work" / "main"
         git(root, "worktree", "add", "-q", "-b", "vibesys/demo", str(self.worktree))
@@ -484,9 +490,9 @@ class Optimization:
         return git(cwd, "commit", "-q", "-F", "-", stdin=message, check=False)
 
 
-@pytest.fixture
-def optimization(tmp_path: Path) -> Optimization:
-    return Optimization(tmp_path)
+@pytest.fixture(params=OBJECT_FORMATS)
+def optimization(tmp_path: Path, request: pytest.FixtureRequest) -> Optimization:
+    return Optimization(tmp_path, request.param)
 
 
 def test_the_hook_rejects_a_bad_message_in_the_optimizations_worktree(
