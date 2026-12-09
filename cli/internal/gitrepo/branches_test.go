@@ -125,64 +125,70 @@ func testBranchesContract(t *testing.T, h history) {
 }
 
 func TestFakeBranchesPassTheContract(t *testing.T) {
-	f := gitrepo.NewFakeBranches()
-	c := func(n int) core.Commit { return core.Commit(fmt.Sprintf("%040x", n)) }
-	h := history{b: f, repository: "/repo", c1: c(1), c2: c(2), c3: c(3), s: c(4), stranger: c(99)}
-	f.AddCommit("/repo", h.c1)
-	f.AddCommit("/repo", h.c2, h.c1)
-	f.AddCommit("/repo", h.c3, h.c2)
-	f.AddCommit("/repo", h.s, h.c1)
-	f.SetFiles("/repo", h.c2, map[string]string{"a.txt": "1"})
-	f.SetFiles("/repo", h.c3, map[string]string{"a.txt": "2", "dir/b.txt": "1"})
-	f.SetFiles("/repo", h.s, map[string]string{"s.txt": "1"})
-	f.SetHead("/repo", h.c3)
-	h.head = h.c3
-	f.AddBranch("/repo", "best", h.c1)
-	h.branchAt = func(branch string) core.Commit { got, _ := f.At("/repo", branch); return got }
-	testBranchesContract(t, h)
+	eachFormat(t, func(t *testing.T, format objectFormat) {
+		f := gitrepo.NewFakeBranches()
+		c := func(n int) core.Commit { return core.Commit(fmt.Sprintf("%0*x", format.idLength, n)) }
+		h := history{b: f, repository: "/repo", c1: c(1), c2: c(2), c3: c(3), s: c(4), stranger: c(99)}
+		f.AddCommit("/repo", h.c1)
+		f.AddCommit("/repo", h.c2, h.c1)
+		f.AddCommit("/repo", h.c3, h.c2)
+		f.AddCommit("/repo", h.s, h.c1)
+		f.SetFiles("/repo", h.c2, map[string]string{"a.txt": "1"})
+		f.SetFiles("/repo", h.c3, map[string]string{"a.txt": "2", "dir/b.txt": "1"})
+		f.SetFiles("/repo", h.s, map[string]string{"s.txt": "1"})
+		f.SetHead("/repo", h.c3)
+		h.head = h.c3
+		f.AddBranch("/repo", "best", h.c1)
+		h.branchAt = func(branch string) core.Commit { got, _ := f.At("/repo", branch); return got }
+		testBranchesContract(t, h)
+	})
 }
 
+// git's branches of a repository of either object format pass the contract: a result branch is
+// read, checked and fast-forwarded the same way whatever the length of the ids.
 func TestSystemBranchesPassTheContract(t *testing.T) {
-	repo, err := filepath.EvalSymlinks(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	gitIn(t, repo, "init", "-q", "-b", "main")
-	write := func(name, text string) {
-		full := filepath.Join(repo, filepath.FromSlash(name))
-		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(full, []byte(text), 0o644); err != nil {
-			t.Fatal(err)
-		}
-		gitIn(t, repo, "add", name)
-	}
-	commit := func(msg string) core.Commit {
-		gitIn(t, repo, "commit", "-q", "--allow-empty", "-m", msg)
-		return core.Commit(strings.TrimSpace(gitIn(t, repo, "rev-parse", "HEAD")))
-	}
-	h := history{b: gitrepo.System{}, repository: repo, stranger: core.Commit(strings.Repeat("ab", 20))}
-	h.c1 = commit("c1")
-	write("a.txt", "1")
-	h.c2 = commit("c2")
-	write("a.txt", "2")
-	write("dir/b.txt", "1")
-	h.c3 = commit("c3")
-	h.head = h.c3
-	gitIn(t, repo, "checkout", "-q", "-b", "side", string(h.c1))
-	write("s.txt", "1")
-	h.s = commit("side")
-	gitIn(t, repo, "checkout", "-q", "main")
-	gitIn(t, repo, "branch", "best", string(h.c1))
-	h.branchAt = func(branch string) core.Commit {
-		out, err := exec.Command("git", "-C", repo, "rev-parse", "--verify", "--quiet", "refs/heads/"+branch).Output()
+	eachFormat(t, func(t *testing.T, format objectFormat) {
+		repo, err := filepath.EvalSymlinks(t.TempDir())
 		if err != nil {
-			return ""
+			t.Fatal(err)
 		}
-		return core.Commit(strings.TrimSpace(string(out)))
-	}
-	testBranchesContract(t, h)
+		initRepo(t, repo, format)
+		write := func(name, text string) {
+			full := filepath.Join(repo, filepath.FromSlash(name))
+			if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(full, []byte(text), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			gitIn(t, repo, "add", name)
+		}
+		commit := func(msg string) core.Commit {
+			gitIn(t, repo, "commit", "-q", "--allow-empty", "-m", msg)
+			return headOf(t, repo, format)
+		}
+		h := history{b: gitrepo.System{}, repository: repo, stranger: core.Commit(strings.Repeat("ab", format.idLength/2))}
+		h.c1 = commit("c1")
+		write("a.txt", "1")
+		h.c2 = commit("c2")
+		write("a.txt", "2")
+		write("dir/b.txt", "1")
+		h.c3 = commit("c3")
+		h.head = h.c3
+		gitIn(t, repo, "checkout", "-q", "-b", "side", string(h.c1))
+		write("s.txt", "1")
+		h.s = commit("side")
+		gitIn(t, repo, "checkout", "-q", "main")
+		gitIn(t, repo, "branch", "best", string(h.c1))
+		h.branchAt = func(branch string) core.Commit {
+			out, err := exec.Command("git", "-C", repo, "rev-parse", "--verify", "--quiet", "refs/heads/"+branch).Output()
+			if err != nil {
+				return ""
+			}
+			return core.Commit(strings.TrimSpace(string(out)))
+		}
+		testBranchesContract(t, h)
+	})
 }
 
 // FailNextFastForward stands for a move that did not happen: the branch stays and the next move

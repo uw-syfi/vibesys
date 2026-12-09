@@ -17,8 +17,8 @@ import (
 
 // DeclareBound records a bound the call's agent states, read against the task as the commit has it.
 func (a *App) DeclareBound(ctx context.Context, c core.CallContext, commit core.Commit, statement core.BoundStatement) (core.Bound, error) {
-	if !commit.Valid() {
-		return core.Bound{}, invalid("commit: %q is not a full 40-digit commit id", commit)
+	if err := commit.Check("commit"); err != nil {
+		return core.Bound{}, err
 	}
 	scope := c.Scope
 	if err := resolved(scope); err != nil {

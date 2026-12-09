@@ -124,7 +124,9 @@ message MeasureSettings {
 // JobSpec is what a submission asks for. The job kind is the settings case, so it cannot disagree
 // with its settings.
 message JobSpec {
-  // The full commit to run from, 40 hexadecimal characters. The CLI resolves a ref before it calls.
+  // The full commit to run from: 40 lowercase hexadecimal characters in a repository of SHA-1
+  // objects, 64 in one of SHA-256 objects. The CLI resolves a ref or an abbreviation before it calls,
+  // and the daemon refuses an id of the other length as not a commit of the repository.
   string commit = 1;
   // The environment the caller asks for. Unspecified lets the task choose.
   EnvironmentKind environment = 2;
@@ -446,5 +448,5 @@ message JobWait {
 message SupersededJob {
   string job_id = 1 [(buf.validate.field).string.min_len = 1];
   // The result branch head the job's commit was compared with.
-  string result_head = 2 [(buf.validate.field).string.pattern = "^[0-9a-f]{40}$"];
+  string result_head = 2 [(buf.validate.field).string.pattern = "^([0-9a-f]{40}|[0-9a-f]{64})$"];
 }

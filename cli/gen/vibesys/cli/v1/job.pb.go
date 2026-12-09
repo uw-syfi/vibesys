@@ -926,7 +926,9 @@ func (x *MeasureSettings) GetRecheck() bool {
 // with its settings.
 type JobSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The full commit to run from, 40 hexadecimal characters. The CLI resolves a ref before it calls.
+	// The full commit to run from: 40 lowercase hexadecimal characters in a repository of SHA-1
+	// objects, 64 in one of SHA-256 objects. The CLI resolves a ref or an abbreviation before it calls,
+	// and the daemon refuses an id of the other length as not a commit of the repository.
 	Commit string `protobuf:"bytes,1,opt,name=commit,proto3" json:"commit,omitempty"`
 	// The environment the caller asks for. Unspecified lets the task choose.
 	Environment EnvironmentKind `protobuf:"varint,2,opt,name=environment,proto3,enum=vibesys.cli.v1.EnvironmentKind" json:"environment,omitempty"`
@@ -2354,10 +2356,10 @@ const file_vibesys_cli_v1_job_proto_rawDesc = "" +
 	"\x11wait_reason.shape\x12\x94\x01a wait on a resource names the resource and its holders, a held or trouble wait says why, and a leased wait names the resource and its holder or why\x1a\xbf\x01this.kind == 5 || this.kind == 6 ? this.detail != '' : (this.kind == 7 ? (this.resource != '' && (has(this.elsewhere) || this.detail != '')) : (this.resource != '' && size(this.holders) > 0))\"e\n" +
 	"\aJobWait\x12\x1e\n" +
 	"\x06job_id\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x05jobId\x12:\n" +
-	"\x06reason\x18\x02 \x01(\v2\x1a.vibesys.cli.v1.WaitReasonB\x06\xbaH\x03\xc8\x01\x01R\x06reason\"g\n" +
+	"\x06reason\x18\x02 \x01(\v2\x1a.vibesys.cli.v1.WaitReasonB\x06\xbaH\x03\xc8\x01\x01R\x06reason\"v\n" +
 	"\rSupersededJob\x12\x1e\n" +
-	"\x06job_id\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x05jobId\x126\n" +
-	"\vresult_head\x18\x02 \x01(\tB\x15\xbaH\x12r\x102\x0e^[0-9a-f]{40}$R\n" +
+	"\x06job_id\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x05jobId\x12E\n" +
+	"\vresult_head\x18\x02 \x01(\tB$\xbaH!r\x1f2\x1d^([0-9a-f]{40}|[0-9a-f]{64})$R\n" +
 	"resultHead*c\n" +
 	"\aJobKind\x12\x18\n" +
 	"\x14JOB_KIND_UNSPECIFIED\x10\x00\x12\x12\n" +

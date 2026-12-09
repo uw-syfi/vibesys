@@ -136,8 +136,8 @@ func ToJobSpec(field string, s *cliv1.JobSpec) (core.JobSpec, error) {
 		return core.JobSpec{}, invalid("%s: missing", field)
 	}
 	commit := core.Commit(s.GetCommit())
-	if !commit.Valid() {
-		return core.JobSpec{}, invalid("%s.commit: %q is not a full commit hash (40 lowercase hexadecimal characters)", field, s.GetCommit())
+	if err := commit.Check(field + ".commit"); err != nil {
+		return core.JobSpec{}, err
 	}
 	env, err := ToEnvironmentKind(field+".environment", s.GetEnvironment())
 	if err != nil {
@@ -420,8 +420,10 @@ func ToJobFilter(r *cliv1.ListJobsRequest) (core.JobFilter, error) {
 		return core.JobFilter{}, err
 	}
 	commit := core.Commit(r.GetCommit())
-	if commit != "" && !commit.Valid() {
-		return core.JobFilter{}, invalid("commit: %q is not a full commit hash (40 lowercase hexadecimal characters)", r.GetCommit())
+	if commit != "" {
+		if err := commit.Check("commit"); err != nil {
+			return core.JobFilter{}, err
+		}
 	}
 	filter := core.JobFilter{Commit: commit, Kind: kind, NoteContains: r.GetNoteContains()}
 	for _, s := range r.GetStates() {

@@ -38,6 +38,7 @@ func Run(t *testing.T, newStore New) {
 		{"notes", testNotes},
 		{"jobs", testJobs},
 		{"results", testResults},
+		{"commits", testCommits},
 		{"frontier", testFrontier},
 		{"plans", testPlans},
 		{"plan history", testPlanHistory},

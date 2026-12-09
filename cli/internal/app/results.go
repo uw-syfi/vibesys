@@ -31,8 +31,8 @@ const noDeclaredNoise = 0
 // Show returns every result saved for a commit, checks and measurements, oldest first. A commit
 // with none is not an error.
 func (a *App) Show(ctx context.Context, scope core.Scope, commit core.Commit) ([]core.Result, error) {
-	if !commit.Valid() {
-		return nil, invalid("commit: %q is not a full 40-digit commit id", commit)
+	if err := commit.Check("commit"); err != nil {
+		return nil, err
 	}
 	t, err := a.openTask(ctx, scope)
 	if errors.Is(err, store.ErrNoStore) {
@@ -48,11 +48,13 @@ func (a *App) Show(ctx context.Context, scope core.Scope, commit core.Commit) ([
 // result branch's head when against is empty. Both sides are only read: nothing it does changes
 // the store or the repository.
 func (a *App) Compare(ctx context.Context, c core.CallContext, commit, against core.Commit) (core.Comparison, error) {
-	if !commit.Valid() {
-		return core.Comparison{}, invalid("commit: %q is not a full 40-digit commit id", commit)
+	if err := commit.Check("commit"); err != nil {
+		return core.Comparison{}, err
 	}
-	if against != "" && !against.Valid() {
-		return core.Comparison{}, invalid("against: %q is not a full 40-digit commit id", against)
+	if against != "" {
+		if err := against.Check("against"); err != nil {
+			return core.Comparison{}, err
+		}
 	}
 	t, err := a.openTask(ctx, c.Scope)
 	if err != nil {
@@ -152,8 +154,8 @@ func (a *App) verdictsOf(ctx context.Context, t taskStore, jobs []core.Job) map[
 // promoted commit; a crash before the record leaves everything as it was, and the promotion can
 // be asked for again. The branch is never moved ahead of the record.
 func (a *App) Promote(ctx context.Context, c core.CallContext, commit core.Commit) (core.PromotionDecision, core.FrontierDecision, error) {
-	if !commit.Valid() {
-		return nil, nil, invalid("commit: %q is not a full 40-digit commit id", commit)
+	if err := commit.Check("commit"); err != nil {
+		return nil, nil, err
 	}
 	t, err := a.openTask(ctx, c.Scope)
 	if err != nil {
@@ -230,8 +232,8 @@ func (a *App) Promote(ctx context.Context, c core.CallContext, commit core.Commi
 // frontier. The task's current version is that of the task at the result branch head, so the
 // branch must exist.
 func (a *App) AddToFrontier(ctx context.Context, c core.CallContext, commit core.Commit) (core.FrontierDecision, error) {
-	if !commit.Valid() {
-		return nil, invalid("commit: %q is not a full 40-digit commit id", commit)
+	if err := commit.Check("commit"); err != nil {
+		return nil, err
 	}
 	t, err := a.openTask(ctx, c.Scope)
 	if err != nil {

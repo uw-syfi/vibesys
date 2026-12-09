@@ -27,6 +27,9 @@ func at(minutes int) time.Time { return epoch.Add(time.Duration(minutes) * time.
 // commitN is a valid commit whose hash is the number.
 func commitN(n int) core.Commit { return core.Commit(fmt.Sprintf("%040x", n)) }
 
+// sha256CommitN is the n-th commit id of a repository of SHA-256 objects: 64 hex digits.
+func sha256CommitN(n int) core.Commit { return core.Commit(fmt.Sprintf("%064x", n)) }
+
 var hostEnv = core.Fingerprint{
 	Kind:    core.EnvironmentHost,
 	Backend: core.BackendCPU,

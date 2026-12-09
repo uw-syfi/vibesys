@@ -6953,10 +6953,10 @@ const file_vibesys_cli_v1_service_proto_rawDesc = "" +
 	"\x06job_id\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x05jobId\x12\x1b\n" +
 	"\x04text\x18\x03 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x04text\"8\n" +
 	"\x0fAddNoteResponse\x12%\n" +
-	"\x03job\x18\x01 \x01(\v2\x13.vibesys.cli.v1.JobR\x03job\"\x99\x02\n" +
+	"\x03job\x18\x01 \x01(\v2\x13.vibesys.cli.v1.JobR\x03job\"\xa6\x02\n" +
 	"\x0fListJobsRequest\x125\n" +
-	"\acontext\x18\x01 \x01(\v2\x1b.vibesys.cli.v1.CallContextR\acontext\x120\n" +
-	"\x06commit\x18\x02 \x01(\tB\x18\xbaH\x15r\x132\x11^([0-9a-f]{40})?$R\x06commit\x12A\n" +
+	"\acontext\x18\x01 \x01(\v2\x1b.vibesys.cli.v1.CallContextR\acontext\x12=\n" +
+	"\x06commit\x18\x02 \x01(\tB%\xbaH\"r 2\x1e^([0-9a-f]{40}|[0-9a-f]{64})?$R\x06commit\x12A\n" +
 	"\x06states\x18\x03 \x03(\x0e2\x18.vibesys.cli.v1.JobStateB\x0f\xbaH\f\x92\x01\t\"\a\x82\x01\x04\x10\x01 \x00R\x06states\x125\n" +
 	"\x04kind\x18\x04 \x01(\x0e2\x17.vibesys.cli.v1.JobKindB\b\xbaH\x05\x82\x01\x02\x10\x01R\x04kind\x12#\n" +
 	"\rnote_contains\x18\x05 \x01(\tR\fnoteContains\"\xa9\x01\n" +
@@ -6986,33 +6986,33 @@ const file_vibesys_cli_v1_service_proto_rawDesc = "" +
 	"\x0fKeptOutputChunk\x12\x1b\n" +
 	"\x04name\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x04name\x12\x16\n" +
 	"\x06offset\x18\x02 \x01(\x04R\x06offset\x12\x12\n" +
-	"\x04data\x18\x03 \x01(\fR\x04data\"s\n" +
+	"\x04data\x18\x03 \x01(\fR\x04data\"\x82\x01\n" +
 	"\vShowRequest\x125\n" +
-	"\acontext\x18\x01 \x01(\v2\x1b.vibesys.cli.v1.CallContextR\acontext\x12-\n" +
-	"\x06commit\x18\x02 \x01(\tB\x15\xbaH\x12r\x102\x0e^[0-9a-f]{40}$R\x06commit\"\xc0\x01\n" +
+	"\acontext\x18\x01 \x01(\v2\x1b.vibesys.cli.v1.CallContextR\acontext\x12<\n" +
+	"\x06commit\x18\x02 \x01(\tB$\xbaH!r\x1f2\x1d^([0-9a-f]{40}|[0-9a-f]{64})$R\x06commit\"\xc0\x01\n" +
 	"\fShowResponse\x120\n" +
 	"\aresults\x18\x01 \x03(\v2\x16.vibesys.cli.v1.ResultR\aresults\x12?\n" +
 	"\fmeasurements\x18\x02 \x03(\v2\x1b.vibesys.cli.v1.MeasurementR\fmeasurements\x12=\n" +
-	"\bjob_gpus\x18\x03 \x03(\v2\x17.vibesys.cli.v1.JobGpusB\t\xbaH\x06\x92\x01\x03\x10\x80 R\ajobGpus\"\xaa\x01\n" +
+	"\bjob_gpus\x18\x03 \x03(\v2\x17.vibesys.cli.v1.JobGpusB\t\xbaH\x06\x92\x01\x03\x10\x80 R\ajobGpus\"\xc6\x01\n" +
 	"\x0eCompareRequest\x125\n" +
-	"\acontext\x18\x01 \x01(\v2\x1b.vibesys.cli.v1.CallContextR\acontext\x12-\n" +
-	"\x06commit\x18\x02 \x01(\tB\x15\xbaH\x12r\x102\x0e^[0-9a-f]{40}$R\x06commit\x122\n" +
-	"\aagainst\x18\x03 \x01(\tB\x18\xbaH\x15r\x132\x11^([0-9a-f]{40})?$R\aagainst\"M\n" +
+	"\acontext\x18\x01 \x01(\v2\x1b.vibesys.cli.v1.CallContextR\acontext\x12<\n" +
+	"\x06commit\x18\x02 \x01(\tB$\xbaH!r\x1f2\x1d^([0-9a-f]{40}|[0-9a-f]{64})$R\x06commit\x12?\n" +
+	"\aagainst\x18\x03 \x01(\tB%\xbaH\"r 2\x1e^([0-9a-f]{40}|[0-9a-f]{64})?$R\aagainst\"M\n" +
 	"\x0fCompareResponse\x12:\n" +
 	"\n" +
 	"comparison\x18\x01 \x01(\v2\x1a.vibesys.cli.v1.ComparisonR\n" +
-	"comparison\"v\n" +
+	"comparison\"\x85\x01\n" +
 	"\x0ePromoteRequest\x125\n" +
-	"\acontext\x18\x01 \x01(\v2\x1b.vibesys.cli.v1.CallContextR\acontext\x12-\n" +
-	"\x06commit\x18\x02 \x01(\tB\x15\xbaH\x12r\x102\x0e^[0-9a-f]{40}$R\x06commit\"\xcf\x01\n" +
+	"\acontext\x18\x01 \x01(\v2\x1b.vibesys.cli.v1.CallContextR\acontext\x12<\n" +
+	"\x06commit\x18\x02 \x01(\tB$\xbaH!r\x1f2\x1d^([0-9a-f]{40}|[0-9a-f]{64})$R\x06commit\"\xcf\x01\n" +
 	"\x0fPromoteResponse\x127\n" +
 	"\bpromoted\x18\x01 \x01(\v2\x19.vibesys.cli.v1.PromotionH\x00R\bpromoted\x12:\n" +
 	"\arefused\x18\x02 \x01(\v2\x1e.vibesys.cli.v1.PromoteRefusalH\x00R\arefused\x12<\n" +
 	"\bfrontier\x18\x03 \x01(\v2 .vibesys.cli.v1.FrontierDecisionR\bfrontierB\t\n" +
-	"\aoutcome\"|\n" +
+	"\aoutcome\"\x8b\x01\n" +
 	"\x14AddToFrontierRequest\x125\n" +
-	"\acontext\x18\x01 \x01(\v2\x1b.vibesys.cli.v1.CallContextR\acontext\x12-\n" +
-	"\x06commit\x18\x02 \x01(\tB\x15\xbaH\x12r\x102\x0e^[0-9a-f]{40}$R\x06commit\"U\n" +
+	"\acontext\x18\x01 \x01(\v2\x1b.vibesys.cli.v1.CallContextR\acontext\x12<\n" +
+	"\x06commit\x18\x02 \x01(\tB$\xbaH!r\x1f2\x1d^([0-9a-f]{40}|[0-9a-f]{64})$R\x06commit\"U\n" +
 	"\x15AddToFrontierResponse\x12<\n" +
 	"\bdecision\x18\x01 \x01(\v2 .vibesys.cli.v1.FrontierDecisionR\bdecision\"L\n" +
 	"\x13ListFrontierRequest\x125\n" +
@@ -7119,10 +7119,10 @@ const file_vibesys_cli_v1_service_proto_rawDesc = "" +
 	"\x16EditWorkstreamResponse\x12B\n" +
 	"\n" +
 	"workstream\x18\x01 \x01(\v2\x1a.vibesys.cli.v1.WorkstreamB\x06\xbaH\x03\xc8\x01\x01R\n" +
-	"workstream\"\x8c\x02\n" +
+	"workstream\"\x9b\x02\n" +
 	"\x13DeclareBoundRequest\x125\n" +
-	"\acontext\x18\x01 \x01(\v2\x1b.vibesys.cli.v1.CallContextR\acontext\x12-\n" +
-	"\x06commit\x18\x02 \x01(\tB\x15\xbaH\x12r\x102\x0e^[0-9a-f]{40}$R\x06commit\x12(\n" +
+	"\acontext\x18\x01 \x01(\v2\x1b.vibesys.cli.v1.CallContextR\acontext\x12<\n" +
+	"\x06commit\x18\x02 \x01(\tB$\xbaH!r\x1f2\x1d^([0-9a-f]{40}|[0-9a-f]{64})$R\x06commit\x12(\n" +
 	"\tobjective\x18\x03 \x01(\tB\n" +
 	"\xbaH\ar\x05\x10\x01(\x80\x02R\tobjective\x12&\n" +
 	"\x05value\x18\x04 \x01(\x01B\x10\xbaH\r\x12\v@\x01!\x00\x00\x00\x00\x00\x00\x00\x00R\x05value\x12\x1d\n" +
@@ -7167,10 +7167,10 @@ const file_vibesys_cli_v1_service_proto_rawDesc = "" +
 	"workstream\x18\n" +
 	" \x01(\v2\x1a.vibesys.cli.v1.WorkstreamH\x00R\n" +
 	"workstreamB\r\n" +
-	"\x04fact\x12\x05\xbaH\x02\b\x01\"\xef\x01\n" +
-	"\bJudgment\x12-\n" +
-	"\x06commit\x18\x01 \x01(\tB\x15\xbaH\x12r\x102\x0e^[0-9a-f]{40}$R\x06commit\x12/\n" +
-	"\aagainst\x18\x02 \x01(\tB\x15\xbaH\x12r\x102\x0e^[0-9a-f]{40}$R\aagainst\x12<\n" +
+	"\x04fact\x12\x05\xbaH\x02\b\x01\"\x8d\x02\n" +
+	"\bJudgment\x12<\n" +
+	"\x06commit\x18\x01 \x01(\tB$\xbaH!r\x1f2\x1d^([0-9a-f]{40}|[0-9a-f]{64})$R\x06commit\x12>\n" +
+	"\aagainst\x18\x02 \x01(\tB$\xbaH!r\x1f2\x1d^([0-9a-f]{40}|[0-9a-f]{64})$R\aagainst\x12<\n" +
 	"\n" +
 	"comparison\x18\x03 \x01(\v2\x1a.vibesys.cli.v1.ComparisonH\x00R\n" +
 	"comparison\x123\n" +

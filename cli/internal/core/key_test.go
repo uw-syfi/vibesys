@@ -82,7 +82,7 @@ var hexKey = regexp.MustCompile(`^[0-9a-f]{64}$`)
 func randomKeyInputs(r *rand.Rand) core.KeyInputs {
 	in := core.KeyInputs{
 		Kind:          []core.JobKind{core.JobCheck, core.JobMeasure}[r.IntN(2)],
-		Commit:        commitN(r.IntN(1 << 30)),
+		Commit:        randomCommit(r),
 		TaskVersion:   fmt.Sprintf("task@%d", r.IntN(50)),
 		Environment:   randomFingerprint(r),
 		SchemaVersion: uint32(1 + r.IntN(5)),
@@ -297,6 +297,9 @@ func TestKeyRefusesInputsThatCannotHaveOne(t *testing.T) {
 		{"short commit", func(in *core.KeyInputs) { in.Commit = "abc123" }, "commit"},
 		{"upper case commit", func(in *core.KeyInputs) { in.Commit = core.Commit(strings.ToUpper(string(in.Commit))) }, "commit"},
 		{"commit that is not hex", func(in *core.KeyInputs) { in.Commit = core.Commit(strings.Repeat("g", 40)) }, "commit"},
+		{"commit of a length between the two formats", func(in *core.KeyInputs) { in.Commit = core.Commit(strings.Repeat("a", 52)) }, "commit"},
+		{"commit longer than a SHA-256 id", func(in *core.KeyInputs) { in.Commit = core.Commit(strings.Repeat("a", 65)) }, "commit"},
+		{"upper case SHA-256 commit", func(in *core.KeyInputs) { in.Commit = core.Commit(strings.Repeat("A", 64)) }, "commit"},
 		{"branch name", func(in *core.KeyInputs) { in.Commit = "main" }, "commit"},
 		{"no task version", func(in *core.KeyInputs) { in.TaskVersion = "" }, "task version"},
 		{"no schema version", func(in *core.KeyInputs) { in.SchemaVersion = 0 }, "schema version"},
@@ -321,23 +324,56 @@ func TestKeyRefusesInputsThatCannotHaveOne(t *testing.T) {
 	}
 }
 
-func TestCommitValidIsFortyLowercaseHexCharacters(t *testing.T) {
+// A full commit id is 40 lowercase hex digits in a repository of SHA-1 objects and 64 in one of
+// SHA-256 objects, and nothing else: no other length, case or character.
+func TestCommitValidIsFortyOrSixtyFourLowercaseHexCharacters(t *testing.T) {
 	r := newRand(14)
 	const alphabet = "0123456789abcdefABCDEFxyz -"
 	for range properties * 5 {
-		n := r.IntN(45)
+		// Most strings are drawn at or next to the two lengths, where a wrong bound would show.
+		n := []int{39, 40, 41, 63, 64, 65, r.IntN(70)}[r.IntN(7)]
 		b := make([]byte, n)
+		hexOnly := r.IntN(2) == 0
 		for i := range b {
-			b[i] = alphabet[r.IntN(len(alphabet))]
+			if hexOnly {
+				b[i] = alphabet[r.IntN(16)]
+			} else {
+				b[i] = alphabet[r.IntN(len(alphabet))]
+			}
 		}
-		want := n == 40 && !strings.ContainsAny(string(b), "ABCDEFxyz -")
+		want := (n == 40 || n == 64) && !strings.ContainsAny(string(b), "ABCDEFxyz -")
 		if got := core.Commit(b).Valid(); got != want {
 			t.Fatalf("Commit(%q).Valid() = %v, want %v", b, got, want)
 		}
 	}
-	if !commitN(5).Valid() {
-		t.Error("a commit made of 40 hex digits is invalid")
+	if !commitN(5).Valid() || !sha256CommitN(5).Valid() {
+		t.Error("a commit made of 40 or of 64 hex digits is invalid")
 	}
+}
+
+// A commit of a repository of SHA-256 objects has a key, and no id that abbreviates it shares it:
+// its first 40 digits are a valid id of the other format, and they key another commit. The key of
+// a commit of either format is its own, so a store never answers one with the other's result.
+func TestACommitOfEitherFormatHasAKeyOfItsOwn(t *testing.T) {
+	r := newRand(15)
+	for range properties {
+		in := randomKeyInputs(r)
+		in.Commit = sha256CommitN(r.IntN(1 << 30))
+		long := keyOf(t, in)
+		abbreviated := in
+		abbreviated.Commit = in.Commit[:40]
+		if short := keyOf(t, abbreviated); short == long {
+			t.Fatalf("commit %s and its first 40 digits share the key %s", in.Commit, long)
+		}
+	}
+}
+
+// randomCommit is a full commit id of either object format.
+func randomCommit(r *rand.Rand) core.Commit {
+	if r.IntN(2) == 0 {
+		return sha256CommitN(r.IntN(1 << 30))
+	}
+	return commitN(r.IntN(1 << 30))
 }
 
 // goldenCheckKey and goldenCheckGPUsKey are the keys of goldenInputs as a check, without a count of

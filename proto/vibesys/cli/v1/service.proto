@@ -583,7 +583,7 @@ message AddNoteResponse {
 message ListJobsRequest {
   CallContext context = 1;
   // Filters combine with AND; an empty one matches everything.
-  string commit = 2 [(buf.validate.field).string.pattern = "^([0-9a-f]{40})?$"];
+  string commit = 2 [(buf.validate.field).string.pattern = "^([0-9a-f]{40}|[0-9a-f]{64})?$"];
   repeated JobState states = 3 [(buf.validate.field).repeated.items.enum = {
     defined_only: true
     not_in: [0]
@@ -643,7 +643,7 @@ message KeptOutputChunk {
 
 message ShowRequest {
   CallContext context = 1;
-  string commit = 2 [(buf.validate.field).string.pattern = "^[0-9a-f]{40}$"];
+  string commit = 2 [(buf.validate.field).string.pattern = "^([0-9a-f]{40}|[0-9a-f]{64})$"];
 }
 
 message ShowResponse {
@@ -659,9 +659,9 @@ message ShowResponse {
 
 message CompareRequest {
   CallContext context = 1;
-  string commit = 2 [(buf.validate.field).string.pattern = "^[0-9a-f]{40}$"];
+  string commit = 2 [(buf.validate.field).string.pattern = "^([0-9a-f]{40}|[0-9a-f]{64})$"];
   // The commit to compare against. Empty means the current result branch head.
-  string against = 3 [(buf.validate.field).string.pattern = "^([0-9a-f]{40})?$"];
+  string against = 3 [(buf.validate.field).string.pattern = "^([0-9a-f]{40}|[0-9a-f]{64})?$"];
 }
 
 message CompareResponse {
@@ -670,7 +670,7 @@ message CompareResponse {
 
 message PromoteRequest {
   CallContext context = 1;
-  string commit = 2 [(buf.validate.field).string.pattern = "^[0-9a-f]{40}$"];
+  string commit = 2 [(buf.validate.field).string.pattern = "^([0-9a-f]{40}|[0-9a-f]{64})$"];
 }
 
 message PromoteResponse {
@@ -685,7 +685,7 @@ message PromoteResponse {
 
 message AddToFrontierRequest {
   CallContext context = 1;
-  string commit = 2 [(buf.validate.field).string.pattern = "^[0-9a-f]{40}$"];
+  string commit = 2 [(buf.validate.field).string.pattern = "^([0-9a-f]{40}|[0-9a-f]{64})$"];
 }
 
 message AddToFrontierResponse {
@@ -894,7 +894,7 @@ message DeclareBoundRequest {
   CallContext context = 1;
   // The full commit of the checkout the agent works in. The daemon reads the task as the commit has
   // it, to check that the objective is one the task declares and to learn which way it improves.
-  string commit = 2 [(buf.validate.field).string.pattern = "^[0-9a-f]{40}$"];
+  string commit = 2 [(buf.validate.field).string.pattern = "^([0-9a-f]{40}|[0-9a-f]{64})$"];
   string objective = 3 [(buf.validate.field).string = {
     min_len: 1
     max_bytes: 256
@@ -996,8 +996,8 @@ message TaskFact {
 
 // Judgment is how a measured commit compares with the head at `against`, or why it cannot be.
 message Judgment {
-  string commit = 1 [(buf.validate.field).string.pattern = "^[0-9a-f]{40}$"];
-  string against = 2 [(buf.validate.field).string.pattern = "^[0-9a-f]{40}$"];
+  string commit = 1 [(buf.validate.field).string.pattern = "^([0-9a-f]{40}|[0-9a-f]{64})$"];
+  string against = 2 [(buf.validate.field).string.pattern = "^([0-9a-f]{40}|[0-9a-f]{64})$"];
   oneof outcome {
     option (buf.validate.oneof).required = true;
     Comparison comparison = 3;

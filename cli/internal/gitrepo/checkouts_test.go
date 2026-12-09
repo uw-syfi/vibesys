@@ -134,6 +134,12 @@ type realRepo struct {
 
 func newRealRepo(t *testing.T) *realRepo {
 	t.Helper()
+	return newRealRepoOf(t, objectFormats[0])
+}
+
+// newRealRepoOf is newRealRepo in a repository of the object format.
+func newRealRepoOf(t *testing.T, format objectFormat) *realRepo {
+	t.Helper()
 	root, err := filepath.EvalSymlinks(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
@@ -142,7 +148,7 @@ func newRealRepo(t *testing.T) *realRepo {
 	if err := os.Mkdir(r.root, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	gitIn(t, r.root, "init", "-q", "-b", "main")
+	initRepo(t, r.root, format)
 	gitIn(t, r.root, "config", "gc.auto", "0")
 	for i := range 4 {
 		r.write(r.root, "main.py", fmt.Sprintf("v%d\n", i))
@@ -180,8 +186,12 @@ func (r *realRepo) branchAt(name string) core.Commit {
 }
 
 func TestSystemCheckedOutBranch(t *testing.T) {
+	eachFormat(t, func(t *testing.T, format objectFormat) { testSystemCheckedOutBranch(t, format) })
+}
+
+func testSystemCheckedOutBranch(t *testing.T, format objectFormat) {
 	testCheckedOutBranch(t, func(t *testing.T) checkoutWorld {
-		r := newRealRepo(t)
+		r := newRealRepoOf(t, format)
 		n := 0
 		w := checkoutWorld{b: gitrepo.System{}, repository: r.root, c: r.c, branchAt: r.branchAt, settled: r.settled}
 		w.branch = func(name string, at core.Commit) { gitIn(t, r.root, "branch", name, string(at)) }
@@ -203,17 +213,19 @@ func TestSystemCheckedOutBranch(t *testing.T) {
 // The scenario the first release hit: the branch is created with git checkout -b in the person's
 // own checkout, then promoted. The checkout must not show the improvement as a staged revert.
 func TestPromotingTheBranchTheMainCheckoutIsOnLeavesItClean(t *testing.T) {
-	r := newRealRepo(t)
-	gitIn(t, r.root, "checkout", "-q", "-b", "vibesys/result/default", string(r.c[0]))
-	if err := (gitrepo.System{}).FastForward(context.Background(), r.root, "vibesys/result/default", r.c[0], r.c[3]); err != nil {
-		t.Fatal(err)
-	}
-	if status := gitIn(t, r.root, "status", "--porcelain"); status != "" {
-		t.Fatalf("git status after the promotion:\n%s", status)
-	}
-	if !r.settled(r.root, r.c[3]) {
-		t.Fatal("the checkout does not hold the promoted commit")
-	}
+	eachFormat(t, func(t *testing.T, format objectFormat) {
+		r := newRealRepoOf(t, format)
+		gitIn(t, r.root, "checkout", "-q", "-b", "vibesys/result/default", string(r.c[0]))
+		if err := (gitrepo.System{}).FastForward(context.Background(), r.root, "vibesys/result/default", r.c[0], r.c[3]); err != nil {
+			t.Fatal(err)
+		}
+		if status := gitIn(t, r.root, "status", "--porcelain"); status != "" {
+			t.Fatalf("git status after the promotion:\n%s", status)
+		}
+		if !r.settled(r.root, r.c[3]) {
+			t.Fatal("the checkout does not hold the promoted commit")
+		}
+	})
 }
 
 // A move that stopped after the files and index reached the new commit, and before the branch did,

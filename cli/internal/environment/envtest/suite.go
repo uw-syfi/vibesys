@@ -470,12 +470,16 @@ func caseFingerprint(h *harness) {
 	if first.Kind != h.env.Kind() {
 		h.t.Errorf("Fingerprint kind %q, but the environment is %q", first.Kind, h.env.Kind())
 	}
-	_, err = core.NewJobKey(core.KeyInputs{
-		Kind: core.JobCheck, Commit: core.Commit(strings.Repeat("a", 40)), TaskVersion: "task-version",
-		Environment: first, Settings: core.CheckSettings{}, SchemaVersion: 1,
-	})
-	if err != nil {
-		h.t.Errorf("the fingerprint %v cannot be part of a job key: %v", first, err)
+	// A job keyed in this environment may be of a commit of a repository of either object format:
+	// SHA-1 (40 digits) or SHA-256 (64).
+	for _, commit := range []core.Commit{core.Commit(strings.Repeat("a", 40)), core.Commit(strings.Repeat("b", 64))} {
+		_, err = core.NewJobKey(core.KeyInputs{
+			Kind: core.JobCheck, Commit: commit, TaskVersion: "task-version",
+			Environment: first, Settings: core.CheckSettings{}, SchemaVersion: 1,
+		})
+		if err != nil {
+			h.t.Errorf("the fingerprint %v cannot be part of the key of a job of %s: %v", first, commit, err)
+		}
 	}
 }
 

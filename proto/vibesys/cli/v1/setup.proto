@@ -27,7 +27,7 @@ enum SetupCommitRelation {
 
 // SetupBase is the head of the repository at the read, and the task as committed there.
 message SetupBase {
-  string commit = 1 [(buf.validate.field).string.pattern = "^[0-9a-f]{40}$"];
+  string commit = 1 [(buf.validate.field).string.pattern = "^([0-9a-f]{40}|[0-9a-f]{64})$"];
   // The version of the task at that commit; empty when the task is not committed there.
   string task_version = 2 [(buf.validate.field).string.max_len = 256];
 }
@@ -70,7 +70,7 @@ message SetupJob {
     defined_only: true
     not_in: [0]
   }];
-  string commit = 4 [(buf.validate.field).string.pattern = "^[0-9a-f]{40}$"];
+  string commit = 4 [(buf.validate.field).string.pattern = "^([0-9a-f]{40}|[0-9a-f]{64})$"];
   // Job.task_version. A job with none never counts.
   string task_version = 5 [(buf.validate.field).string.max_len = 256];
   // Job.exit_code as stored.
