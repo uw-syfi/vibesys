@@ -36,8 +36,8 @@ const keyTagGPUs = 1
 // obtained, never what is measured. Notes, plans and the caller never take part.
 //
 // It fails with a *Failure of kind FailureInvalidInput that names the field for a command job,
-// which has no key; settings that are missing or of another kind; a commit that is not 40
-// lowercase hexadecimal characters; an empty task version or schema version; or an environment
+// which has no key; settings that are missing or of another kind; a commit that is not a full
+// commit id (Commit.Valid); an empty task version or schema version; or an environment
 // that is not a fully pinned host or docker fingerprint.
 func NewJobKey(in KeyInputs) (JobKey, error) {
 	if err := validateKeyInputs(in); err != nil {
@@ -75,8 +75,8 @@ func validateKeyInputs(in KeyInputs) error {
 	if got := in.Settings.Kind(); got != in.Kind {
 		return failf(FailureInvalidInput, "settings: %s settings on a %s job", got, in.Kind)
 	}
-	if !in.Commit.Valid() {
-		return failf(FailureInvalidInput, "commit: %q is not 40 lowercase hexadecimal characters", in.Commit)
+	if err := in.Commit.Check("commit"); err != nil {
+		return err
 	}
 	if in.TaskVersion == "" {
 		return failf(FailureInvalidInput, "task version: empty")

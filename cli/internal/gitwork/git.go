@@ -26,11 +26,21 @@ func git(ctx context.Context, dir string, args ...string) ([]byte, error) {
 	return stdout.Bytes(), nil
 }
 
-// hasCommit says whether the repository has the commit. It fails with core.FailureUnavailable
-// when git cannot read the repository at all, and otherwise answers.
+// hasCommit says whether the repository has the commit, named by a full id of the repository's own
+// object format. It fails with core.FailureUnavailable when git cannot read the repository at all,
+// and otherwise answers.
+//
+// git reads more spellings than the repository's own ids as naming a commit: a string of digits
+// shorter than its ids as an abbreviation, one longer than them that starts with a commit's id, and
+// a ref named by digits. So a valid id of the other object format can name a commit of the
+// repository under an id the repository does not give it: the first 40 digits of a commit in a
+// repository of SHA-256 objects, and in one of SHA-1 objects a commit's id followed by 24 more
+// digits, or a branch named by 64 digits. A job keyed by such a spelling would miss the cache of the
+// commit's own id, so the commit counts only when git spells what it names with as many digits as
+// it was given, which is an id of the repository's object format.
 func hasCommit(ctx context.Context, repository string, commit core.Commit) (bool, error) {
-	if !commit.Valid() {
-		return false, &core.Failure{Kind: core.FailureInvalidInput, Message: fmt.Sprintf("commit: %q is not a full commit hash", commit)}
+	if err := commit.Check("commit"); err != nil {
+		return false, err
 	}
 	if _, err := git(ctx, repository, "rev-parse", "--git-dir"); err != nil {
 		if ctx.Err() != nil {
@@ -38,13 +48,14 @@ func hasCommit(ctx context.Context, repository string, commit core.Commit) (bool
 		}
 		return false, &core.Failure{Kind: core.FailureUnavailable, Message: fmt.Sprintf("%s is not a repository git can read: %v", repository, err)}
 	}
-	if _, err := git(ctx, repository, "cat-file", "-e", string(commit)+"^{commit}"); err != nil {
+	named, err := git(ctx, repository, "rev-parse", "--verify", "--quiet", string(commit)+"^{commit}")
+	if err != nil {
 		if ctx.Err() != nil {
 			return false, ctx.Err()
 		}
 		return false, nil
 	}
-	return true, nil
+	return len(strings.TrimSpace(string(named))) == len(commit), nil
 }
 
 func noCommit(repository string, commit core.Commit) error {

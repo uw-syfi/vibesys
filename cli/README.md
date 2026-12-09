@@ -110,7 +110,7 @@ is. Publishing details are in [docs/contributing/publishing.md](../docs/contribu
 | `internal/flow/` | The check and measure flows as pure step functions (`State`, event in, `State` and requests out), and the `Plan` a job is run from. No clock, goroutines or files. |
 | `internal/flowrun/` | The shell that carries a flow's requests out on an `Environment`, a `Backend` and a file system, and nothing else. A `Fake` environment passes the same scenarios as the real one. |
 | `internal/hostfs/` | The file system a job reads results from, with the operating system's and an in-memory one. |
-| `internal/gitwork/` | The git program as a source of tasks (`git archive`) and of clean checkouts of a commit (`git clone`, then a detached checkout). The working tree of the repository is never read or touched. |
+| `internal/gitwork/` | The git program as a source of tasks (`git archive`) and of clean checkouts of a commit (`git clone`, then a detached checkout). The working tree of the repository is never read or touched. A commit is read only by a full id of the repository's object format (see "Commits"). |
 | `internal/alloc/` | Standing allocations as a pure machine: `Step(State, Config, now, Event) (State, []Action)` and `Fold` over a log of them. It holds the states (pending, running, draining, ended), the fit of a job (`Fit`), where a job of any allocation goes (`Choose`), the renewal rule, max_held, and typed refusals. The daemon runs it (`internal/app`). |
 | `internal/lifecycle/` | The job lifecycle as a pure machine: `Step(State, Event) (State, []Request)`. The daemon feeds it events and carries out the requests; recovery after a crash is the same events replayed. |
 | `internal/schedule/` | Which waiting jobs start: `Step(State, Policy, ...Filter) []Decision`, pure. Jobs hold claims on resources (`placement:<name>` and what its resources claim); the core keeps every resource within its capacity and an exclusive claim alone, so a policy only orders. A `Demand` says what a job claims: `PlacementDemand` from the operator config's placements. |
@@ -251,6 +251,25 @@ the config has no such placement or it lacks a need. A submission no placement c
 naming what is missing. A host job has no placement: one inherited from `VIBESYS_PLACEMENT` is
 dropped, and `--placement` given beside `--env host` is refused, naming the flag. Without `--env`,
 every job runs where the task's check and measure run (see "Running in docker"), a command job too.
+
+### Commits
+
+A command takes a commit as any revision git reads (`HEAD`, a branch, an abbreviated id), and the
+CLI resolves it to the full commit id in the caller's checkout before it calls the daemon, which
+takes only full ids. A full id is 40 lowercase hexadecimal digits in a repository of SHA-1 objects
+and 64 in a repository of SHA-256 objects (`git init --object-format=sha256`), and both work the
+same way: jobs, results, plans, bounds, the result branch and `promote`. The one definition is
+`core.Commit.Valid`; every commit field of the protobuf contract has the pattern
+`^([0-9a-f]{40}|[0-9a-f]{64})$`, and a test holds the two to the same strings.
+
+A repository has one object format, so the commits of its stores have one length. The daemon reads
+a commit's task, files and checkout only by a full id of the repository's own length, and refuses
+any other as not a commit of the repository (`not_found`), even where git would read it as naming
+one: the first 40 digits of a
+commit in a repository of SHA-256 objects are an abbreviation of it, and in one of SHA-1 objects a
+branch named by 64 digits names a commit. Stores match a commit only by its whole id, so a job of a
+40-digit id never joins, reuses or lists as a job of a 64-digit one. A repository converted to the
+other object format in place keeps its earlier records, which no commit of the new format matches.
 
 ### Environment
 

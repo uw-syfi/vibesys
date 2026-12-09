@@ -23,52 +23,98 @@ func gitIn(t *testing.T, dir string, args ...string) string {
 	return string(out)
 }
 
-// System answers from a real repository: the root from a subdirectory, a branch and an
-// abbreviated hash as the full commit, and a revision that is not there as not found.
-func TestSystemAnswersFromARealRepository(t *testing.T) {
-	repo, err := filepath.EvalSymlinks(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	gitIn(t, repo, "init", "-q", "-b", "main")
-	gitIn(t, repo, "commit", "-q", "--allow-empty", "-m", "first")
-	sub := filepath.Join(repo, "a", "b")
-	if err := os.MkdirAll(sub, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	full := core.Commit(gitIn(t, repo, "rev-parse", "HEAD")[:40])
+// objectFormat is one of git's two object formats, which a repository is made with (git init
+// --object-format), and the length of a full commit id in it.
+type objectFormat struct {
+	name     string
+	idLength int
+}
 
-	g := gitrepo.System{}
-	ctx := context.Background()
-	for _, dir := range []string{repo, sub} {
-		if got, err := g.Resolve(ctx, dir); err != nil || got != core.Repository(repo) {
-			t.Fatalf("Resolve(%s) = %q, %v; want %q", dir, got, err, repo)
+// objectFormats are both: every test of a real repository runs in a repository of each, since a
+// project may be made with either and the tool must not care which.
+var objectFormats = []objectFormat{{"sha1", 40}, {"sha256", 64}}
+
+// eachFormat runs the test once in each object format, as a subtest named for it.
+func eachFormat(t *testing.T, test func(t *testing.T, format objectFormat)) {
+	for _, format := range objectFormats {
+		t.Run(format.name, func(t *testing.T) { test(t, format) })
+	}
+}
+
+// initRepo makes a repository of the object format in dir, on branch main, and checks that git
+// made it in that format.
+func initRepo(t *testing.T, dir string, format objectFormat) {
+	t.Helper()
+	gitIn(t, dir, "init", "-q", "-b", "main", "--object-format="+format.name)
+	if got := strings.TrimSpace(gitIn(t, dir, "rev-parse", "--show-object-format")); got != format.name {
+		t.Fatalf("git made a repository of object format %q, want %q", got, format.name)
+	}
+}
+
+// headOf is the full commit the work tree at dir is at, as git spells it.
+func headOf(t *testing.T, dir string, format objectFormat) core.Commit {
+	t.Helper()
+	head := core.Commit(strings.TrimSpace(gitIn(t, dir, "rev-parse", "HEAD")))
+	if len(head) != format.idLength || !head.Valid() {
+		t.Fatalf("HEAD of a repository of %s objects is %q, want a full commit id of %d digits", format.name, head, format.idLength)
+	}
+	return head
+}
+
+// System answers from a real repository of either object format: the root from a subdirectory, a
+// branch and an abbreviated hash as the full commit, and a revision that is not there as not found.
+// In a repository of SHA-256 objects the first 40 digits of a commit are an abbreviation like any
+// other, and name the commit's full 64-digit id.
+func TestSystemAnswersFromARealRepository(t *testing.T) {
+	eachFormat(t, func(t *testing.T, format objectFormat) {
+		repo, err := filepath.EvalSymlinks(t.TempDir())
+		if err != nil {
+			t.Fatal(err)
 		}
-	}
-	for _, rev := range []string{"HEAD", "main", string(full), string(full)[:8]} {
-		got, err := g.Commit(ctx, repo, rev)
-		if err != nil || got != full {
-			t.Errorf("Commit(%q) = %q, %v; want %q", rev, got, err, full)
+		initRepo(t, repo, format)
+		gitIn(t, repo, "commit", "-q", "--allow-empty", "-m", "first")
+		sub := filepath.Join(repo, "a", "b")
+		if err := os.MkdirAll(sub, 0o755); err != nil {
+			t.Fatal(err)
 		}
-	}
-	_, err = g.Commit(ctx, repo, "no-such-branch")
-	var f *core.Failure
-	if !errors.As(err, &f) || f.Kind != core.FailureNotFound {
-		t.Fatalf("Commit of a missing revision = %v, want not_found", err)
-	}
-	_, err = g.Commit(ctx, repo, "--output=/tmp/x")
-	if !errors.As(err, &f) || f.Kind != core.FailureInvalidInput {
-		t.Fatalf("Commit of an option = %v, want invalid_input", err)
-	}
-	if _, err := g.Resolve(ctx, t.TempDir()); !errors.As(err, &f) || f.Kind != core.FailureInvalidInput {
-		t.Fatalf("Resolve outside a repository = %v, want invalid_input", err)
-	}
-	if _, err := g.Resolve(ctx, "relative/dir"); !errors.As(err, &f) || f.Kind != core.FailureInvalidInput {
-		t.Fatalf("Resolve of a relative path = %v, want invalid_input", err)
-	}
-	if _, err := g.Resolve(ctx, filepath.Join(repo, "no-such-dir")); !errors.As(err, &f) || f.Kind != core.FailureInvalidInput {
-		t.Fatalf("Resolve of a directory that does not exist = %v, want invalid_input", err)
-	}
+		full := headOf(t, repo, format)
+
+		g := gitrepo.System{}
+		ctx := context.Background()
+		for _, dir := range []string{repo, sub} {
+			if got, err := g.Resolve(ctx, dir); err != nil || got != core.Repository(repo) {
+				t.Fatalf("Resolve(%s) = %q, %v; want %q", dir, got, err, repo)
+			}
+		}
+		for _, rev := range []string{"HEAD", "main", string(full), string(full)[:8], string(full)[:12], string(full)[:40]} {
+			got, err := g.Commit(ctx, repo, rev)
+			if err != nil || got != full {
+				t.Errorf("Commit(%q) = %q, %v; want %q", rev, got, err, full)
+			}
+		}
+		// A full id of either length that no commit of the repository starts with names nothing.
+		for _, rev := range []string{"no-such-branch", strings.Repeat("e", 40), strings.Repeat("e", 64)} {
+			_, err = g.Commit(ctx, repo, rev)
+			var f *core.Failure
+			if !errors.As(err, &f) || f.Kind != core.FailureNotFound {
+				t.Fatalf("Commit of the missing revision %q = %v, want not_found", rev, err)
+			}
+		}
+		var f *core.Failure
+		_, err = g.Commit(ctx, repo, "--output=/tmp/x")
+		if !errors.As(err, &f) || f.Kind != core.FailureInvalidInput {
+			t.Fatalf("Commit of an option = %v, want invalid_input", err)
+		}
+		if _, err := g.Resolve(ctx, t.TempDir()); !errors.As(err, &f) || f.Kind != core.FailureInvalidInput {
+			t.Fatalf("Resolve outside a repository = %v, want invalid_input", err)
+		}
+		if _, err := g.Resolve(ctx, "relative/dir"); !errors.As(err, &f) || f.Kind != core.FailureInvalidInput {
+			t.Fatalf("Resolve of a relative path = %v, want invalid_input", err)
+		}
+		if _, err := g.Resolve(ctx, filepath.Join(repo, "no-such-dir")); !errors.As(err, &f) || f.Kind != core.FailureInvalidInput {
+			t.Fatalf("Resolve of a directory that does not exist = %v, want invalid_input", err)
+		}
+	})
 }
 
 // A directory that cannot be read may be right, as on a mount that is away: that is unavailable,
@@ -94,69 +140,121 @@ func TestSystemSaysADirectoryItCannotReadIsUnavailable(t *testing.T) {
 // Every linked worktree of a repository, and every directory inside one, resolves to the
 // repository's main worktree, through a symbolic link too, and reads the same commits.
 func TestSystemResolvesLinkedWorktreesToOneRepository(t *testing.T) {
-	base, err := filepath.EvalSymlinks(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	repo := filepath.Join(base, "main")
-	if err := os.Mkdir(repo, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	gitIn(t, repo, "init", "-q", "-b", "main")
-	gitIn(t, repo, "commit", "-q", "--allow-empty", "-m", "first")
-	full := core.Commit(gitIn(t, repo, "rev-parse", "HEAD")[:40])
-	linked := filepath.Join(base, "linked")
-	gitIn(t, repo, "worktree", "add", "-q", "-b", "other", linked)
-	nested := filepath.Join(linked, "deep", "er")
-	if err := os.MkdirAll(nested, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	alias := filepath.Join(base, "alias")
-	if err := os.Symlink(linked, alias); err != nil {
-		t.Fatal(err)
-	}
-	g := gitrepo.System{}
-	ctx := context.Background()
-	for _, dir := range []string{repo, linked, nested, alias} {
-		got, err := g.Resolve(ctx, dir)
-		if err != nil || got != core.Repository(repo) {
-			t.Errorf("Resolve(%s) = %q, %v; want %q", dir, got, err, repo)
+	eachFormat(t, func(t *testing.T, format objectFormat) {
+		base, err := filepath.EvalSymlinks(t.TempDir())
+		if err != nil {
+			t.Fatal(err)
 		}
-		if c, err := g.Commit(ctx, dir, "main"); err != nil || c != full {
-			t.Errorf("Commit(%s, main) = %q, %v; want %q", dir, c, err, full)
+		repo := filepath.Join(base, "main")
+		if err := os.Mkdir(repo, 0o755); err != nil {
+			t.Fatal(err)
 		}
-	}
-	bare := filepath.Join(base, "bare.git")
-	gitIn(t, base, "clone", "-q", "--bare", repo, bare)
-	if got, err := g.Resolve(ctx, bare); err != nil || got != core.Repository(bare) {
-		t.Errorf("Resolve(bare) = %q, %v; want %q", got, err, bare)
-	}
+		initRepo(t, repo, format)
+		gitIn(t, repo, "commit", "-q", "--allow-empty", "-m", "first")
+		full := headOf(t, repo, format)
+		linked := filepath.Join(base, "linked")
+		gitIn(t, repo, "worktree", "add", "-q", "-b", "other", linked)
+		nested := filepath.Join(linked, "deep", "er")
+		if err := os.MkdirAll(nested, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		alias := filepath.Join(base, "alias")
+		if err := os.Symlink(linked, alias); err != nil {
+			t.Fatal(err)
+		}
+		g := gitrepo.System{}
+		ctx := context.Background()
+		for _, dir := range []string{repo, linked, nested, alias} {
+			got, err := g.Resolve(ctx, dir)
+			if err != nil || got != core.Repository(repo) {
+				t.Errorf("Resolve(%s) = %q, %v; want %q", dir, got, err, repo)
+			}
+			if c, err := g.Commit(ctx, dir, "main"); err != nil || c != full {
+				t.Errorf("Commit(%s, main) = %q, %v; want %q", dir, c, err, full)
+			}
+		}
+		bare := filepath.Join(base, "bare.git")
+		gitIn(t, base, "clone", "-q", "--bare", repo, bare)
+		if got, err := g.Resolve(ctx, bare); err != nil || got != core.Repository(bare) {
+			t.Errorf("Resolve(bare) = %q, %v; want %q", got, err, bare)
+		}
+	})
 }
 
 func TestFakeResolvesLikeGit(t *testing.T) {
-	full := core.Commit("0123456789abcdef0123456789abcdef01234567")
-	g := gitrepo.NewFake()
-	g.AddRepo("/work/repo", map[string]core.Commit{"HEAD": full})
-	ctx := context.Background()
-	g.AddWorktree("/work/linked", "/work/repo", nil)
-	for _, dir := range []string{"/work/repo", "/work/repo/sub/dir", "/work/linked", "/work/linked/x"} {
-		if got, err := g.Resolve(ctx, dir); err != nil || got != "/work/repo" {
-			t.Fatalf("Resolve(%s) = %q, %v", dir, got, err)
+	for _, full := range []core.Commit{
+		"0123456789abcdef0123456789abcdef01234567",
+		"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+	} {
+		g := gitrepo.NewFake()
+		g.AddRepo("/work/repo", map[string]core.Commit{"HEAD": full})
+		ctx := context.Background()
+		g.AddWorktree("/work/linked", "/work/repo", nil)
+		for _, dir := range []string{"/work/repo", "/work/repo/sub/dir", "/work/linked", "/work/linked/x"} {
+			if got, err := g.Resolve(ctx, dir); err != nil || got != "/work/repo" {
+				t.Fatalf("Resolve(%s) = %q, %v", dir, got, err)
+			}
+			for _, rev := range []string{"HEAD", string(full), string(full)[:7], string(full)[:40]} {
+				if got, err := g.Commit(ctx, dir, rev); err != nil || got != full {
+					t.Errorf("Commit(%s, %q) = %q, %v", dir, rev, got, err)
+				}
+			}
 		}
-		for _, rev := range []string{"HEAD", string(full), string(full)[:7]} {
-			if got, err := g.Commit(ctx, dir, rev); err != nil || got != full {
-				t.Errorf("Commit(%s, %q) = %q, %v", dir, rev, got, err)
+		for _, dir := range []string{"/elsewhere", "/work", "work/repo"} {
+			if _, err := g.Resolve(ctx, dir); err == nil {
+				t.Fatalf("Resolve(%s) outside every repository succeeded", dir)
+			}
+		}
+		// A full id of the other object format's length is not taken for a commit of this one.
+		other := strings.Repeat("e", 104-len(full))
+		for _, rev := range []string{"nope", other} {
+			if _, err := g.Commit(ctx, "/work/repo", rev); err == nil {
+				t.Fatalf("the unknown revision %q resolved", rev)
 			}
 		}
 	}
-	for _, dir := range []string{"/elsewhere", "/work", "work/repo"} {
-		if _, err := g.Resolve(ctx, dir); err == nil {
-			t.Fatalf("Resolve(%s) outside every repository succeeded", dir)
+}
+
+// The Fake and git agree on what names a commit in a repository of either object format: the
+// commit's full id and every abbreviation of it name the commit, and a string of digits of the other
+// format's length that starts no commit names nothing. Above all, a full id of the other format's
+// length is not taken for an id of this one: 40 digits are an abbreviation in a repository of SHA-256
+// objects. (The Fake does not hold every commit of a repository, only those it was told of, so a full
+// id of the repository's own length always names itself there; that is not asked here.)
+func TestFakeAndGitAgreeOnWhatNamesACommit(t *testing.T) {
+	eachFormat(t, func(t *testing.T, format objectFormat) {
+		repo, err := filepath.EvalSymlinks(t.TempDir())
+		if err != nil {
+			t.Fatal(err)
 		}
-	}
-	if _, err := g.Commit(ctx, "/work/repo", "nope"); err == nil {
-		t.Fatal("an unknown revision resolved")
-	}
+		initRepo(t, repo, format)
+		gitIn(t, repo, "commit", "-q", "--allow-empty", "-m", "first")
+		first := headOf(t, repo, format)
+		gitIn(t, repo, "commit", "-q", "--allow-empty", "-m", "second")
+		second := headOf(t, repo, format)
+		fake := gitrepo.NewFake()
+		fake.AddRepo(repo, map[string]core.Commit{"HEAD": second, "main": second, "HEAD~1": first})
+
+		otherLength := 104 - format.idLength
+		probes := []string{"HEAD", "main", "HEAD~1", "nope", strings.Repeat("e", otherLength)}
+		for _, c := range []core.Commit{first, second} {
+			// Abbreviations long enough that two commits never share one, so git and the Fake never
+			// differ on an ambiguous one by chance, and the full id.
+			for _, n := range []int{12, 20, 39, 40, 41, 63, 64} {
+				if n <= len(c) {
+					probes = append(probes, string(c)[:n])
+				}
+			}
+		}
+		ctx := context.Background()
+		for _, rev := range probes {
+			want, wantErr := gitrepo.System{}.Commit(ctx, repo, rev)
+			got, gotErr := fake.Commit(ctx, repo, rev)
+			if got != want || (gotErr == nil) != (wantErr == nil) {
+				t.Errorf("Commit(%q): the Fake answers %q, %v; git answers %q, %v", rev, got, gotErr, want, wantErr)
+			}
+		}
+	})
 }
 
 // callerCase is one revision a caller names and the commit it must resolve to.
@@ -180,48 +278,51 @@ func checkCallerCommits(t *testing.T, g gitrepo.Revisions, repository string, ca
 // as that worktree has them, from any directory in it; a full commit and a branch read the same
 // anywhere; and a caller outside the repository reads the repository's own checkout.
 func TestSystemCallerCommitReadsHEADInTheCallersWorktree(t *testing.T) {
-	base, err := filepath.EvalSymlinks(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	repo := filepath.Join(base, "main")
-	if err := os.Mkdir(repo, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	gitIn(t, repo, "init", "-q", "-b", "main")
-	gitIn(t, repo, "commit", "-q", "--allow-empty", "-m", "first")
-	first := core.Commit(gitIn(t, repo, "rev-parse", "HEAD")[:40])
-	gitIn(t, repo, "commit", "-q", "--allow-empty", "-m", "main second")
-	mainHead := core.Commit(gitIn(t, repo, "rev-parse", "HEAD")[:40])
-	linked := filepath.Join(base, "linked")
-	gitIn(t, repo, "worktree", "add", "-q", "-b", "feature", linked, string(first))
-	gitIn(t, linked, "commit", "-q", "--allow-empty", "-m", "feature second")
-	linkedHead := core.Commit(gitIn(t, linked, "rev-parse", "HEAD")[:40])
-	nested := filepath.Join(linked, "deep")
-	if err := os.Mkdir(nested, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	other := filepath.Join(base, "other")
-	if err := os.Mkdir(other, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	gitIn(t, other, "init", "-q", "-b", "main")
-	gitIn(t, other, "commit", "-q", "--allow-empty", "-m", "unrelated")
-	outside := t.TempDir()
+	eachFormat(t, func(t *testing.T, format objectFormat) {
+		base, err := filepath.EvalSymlinks(t.TempDir())
+		if err != nil {
+			t.Fatal(err)
+		}
+		repo := filepath.Join(base, "main")
+		if err := os.Mkdir(repo, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		initRepo(t, repo, format)
+		gitIn(t, repo, "commit", "-q", "--allow-empty", "-m", "first")
+		first := headOf(t, repo, format)
+		gitIn(t, repo, "commit", "-q", "--allow-empty", "-m", "main second")
+		mainHead := headOf(t, repo, format)
+		linked := filepath.Join(base, "linked")
+		gitIn(t, repo, "worktree", "add", "-q", "-b", "feature", linked, string(first))
+		gitIn(t, linked, "commit", "-q", "--allow-empty", "-m", "feature second")
+		linkedHead := headOf(t, linked, format)
+		nested := filepath.Join(linked, "deep")
+		if err := os.Mkdir(nested, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		other := filepath.Join(base, "other")
+		if err := os.Mkdir(other, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		initRepo(t, other, format)
+		gitIn(t, other, "commit", "-q", "--allow-empty", "-m", "unrelated")
+		outside := t.TempDir()
 
-	checkCallerCommits(t, gitrepo.System{}, repo, []callerCase{
-		{linked, "HEAD", linkedHead},
-		{nested, "HEAD", linkedHead},
-		{linked, "@", linkedHead},
-		{linked, "HEAD~1", first},
-		{linked, string(mainHead), mainHead},
-		{linked, "main", mainHead},
-		{linked, "feature", linkedHead},
-		{repo, "HEAD", mainHead},
-		{repo, "HEAD~1", first},
-		{outside, "HEAD", mainHead},
-		{other, "HEAD", mainHead},
-		{"", "HEAD", mainHead},
+		checkCallerCommits(t, gitrepo.System{}, repo, []callerCase{
+			{linked, "HEAD", linkedHead},
+			{nested, "HEAD", linkedHead},
+			{linked, "@", linkedHead},
+			{linked, "HEAD~1", first},
+			{linked, string(mainHead), mainHead},
+			{linked, string(mainHead)[:12], mainHead},
+			{linked, "main", mainHead},
+			{linked, "feature", linkedHead},
+			{repo, "HEAD", mainHead},
+			{repo, "HEAD~1", first},
+			{outside, "HEAD", mainHead},
+			{other, "HEAD", mainHead},
+			{"", "HEAD", mainHead},
+		})
 	})
 }
 

@@ -27,14 +27,37 @@ func gitIn(t *testing.T, dir string, args ...string) string {
 	return strings.TrimSpace(string(out))
 }
 
-// newRepo makes a repository whose one commit has the files.
+// objectFormat is one of git's two object formats, which a repository is made with (git init
+// --object-format), and the length of a full commit id in it.
+type objectFormat struct {
+	name     string
+	idLength int
+}
+
+// objectFormats are both: a job reads its task and gets its checkout from a repository of either.
+var objectFormats = []objectFormat{{"sha1", 40}, {"sha256", 64}}
+
+// eachFormat runs the test once in each object format, as a subtest named for it.
+func eachFormat(t *testing.T, test func(t *testing.T, format objectFormat)) {
+	for _, format := range objectFormats {
+		t.Run(format.name, func(t *testing.T) { test(t, format) })
+	}
+}
+
+// newRepo makes a repository of SHA-1 objects whose one commit has the files.
 func newRepo(t *testing.T, files task.Tree) (string, core.Commit) {
+	t.Helper()
+	return newRepoOf(t, objectFormats[0], files)
+}
+
+// newRepoOf makes a repository of the object format whose one commit has the files.
+func newRepoOf(t *testing.T, format objectFormat, files task.Tree) (string, core.Commit) {
 	t.Helper()
 	dir, err := filepath.EvalSymlinks(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
-	gitIn(t, dir, "init", "-q", "-b", "main")
+	gitIn(t, dir, "init", "-q", "-b", "main", "--object-format="+format.name)
 	for p, f := range files {
 		full := filepath.Join(dir, filepath.FromSlash(p))
 		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
@@ -56,23 +79,33 @@ func newRepo(t *testing.T, files task.Tree) (string, core.Commit) {
 	}
 	gitIn(t, dir, "add", "-A")
 	gitIn(t, dir, "commit", "-q", "--allow-empty", "-m", "first")
-	return dir, core.Commit(gitIn(t, dir, "rev-parse", "HEAD"))
+	commit := core.Commit(gitIn(t, dir, "rev-parse", "HEAD"))
+	if len(commit) != format.idLength {
+		t.Fatalf("a commit of a repository of %s objects is %q", format.name, commit)
+	}
+	return dir, commit
 }
 
 func TestTasksPassTheSourceContract(t *testing.T) {
-	tasktest.Run(t, tasktest.Rig{
-		Make: func(t *testing.T, files task.Tree) (task.Source, string, core.Commit) {
-			repo, commit := newRepo(t, files)
-			return gitwork.Tasks{}, repo, commit
-		},
-		Missing: core.Commit(strings.Repeat("f", 40)),
+	eachFormat(t, func(t *testing.T, format objectFormat) {
+		tasktest.Run(t, tasktest.Rig{
+			Make: func(t *testing.T, files task.Tree) (task.Source, string, core.Commit) {
+				repo, commit := newRepoOf(t, format, files)
+				return gitwork.Tasks{}, repo, commit
+			},
+			Missing: core.Commit(strings.Repeat("f", format.idLength)),
+		})
 	})
 }
 
 // The task of a commit is the task as committed: edits and untracked files in the working tree, and
 // a later commit, change nothing about it.
 func TestTasksReadTheCommitAndNotTheWorkingTree(t *testing.T) {
-	repo, commit := newRepo(t, tasktest.Files("t"))
+	eachFormat(t, testTasksReadTheCommitAndNotTheWorkingTree)
+}
+
+func testTasksReadTheCommitAndNotTheWorkingTree(t *testing.T, format objectFormat) {
+	repo, commit := newRepoOf(t, format, tasktest.Files("t"))
 	ctx := context.Background()
 	before, err := gitwork.Tasks{}.Task(ctx, repo, commit, "t")
 	if err != nil {
@@ -107,10 +140,14 @@ func TestTasksRefuseARepositoryGitCannotRead(t *testing.T) {
 }
 
 func TestACheckoutHasTheCommittedFilesAndNothingElse(t *testing.T) {
+	eachFormat(t, testACheckoutHasTheCommittedFilesAndNothingElse)
+}
+
+func testACheckoutHasTheCommittedFilesAndNothingElse(t *testing.T, format objectFormat) {
 	files := tasktest.Files("t")
 	files[".vibesys/tasks/t/inside"] = task.File{Link: "check.sh"}
 	files[".vibesys/tasks/t/outside"] = task.File{Link: "/tmp/made-when-the-task-runs"}
-	repo, commit := newRepo(t, files)
+	repo, commit := newRepoOf(t, format, files)
 	if err := os.WriteFile(filepath.Join(repo, "src/main.c"), []byte("dirty"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -235,16 +272,21 @@ func onAnotherFileSystem(t *testing.T, dir string) string {
 }
 
 func TestACheckoutFailsAsTheInterfaceSays(t *testing.T) {
-	repo, _ := newRepo(t, tasktest.Files("t"))
+	eachFormat(t, testACheckoutFailsAsTheInterfaceSays)
+}
+
+func testACheckoutFailsAsTheInterfaceSays(t *testing.T, format objectFormat) {
+	repo, _ := newRepoOf(t, format, tasktest.Files("t"))
 	base := t.TempDir()
 	cases := map[string]struct {
 		repo   string
 		commit core.Commit
 		want   core.FailureKind
 	}{
-		"a commit the repository lacks": {repo, core.Commit(strings.Repeat("f", 40)), core.FailureNotFound},
-		"a repository git cannot read":  {t.TempDir(), core.Commit(strings.Repeat("a", 40)), core.FailureUnavailable},
+		"a commit the repository lacks": {repo, core.Commit(strings.Repeat("f", format.idLength)), core.FailureNotFound},
+		"a repository git cannot read":  {t.TempDir(), core.Commit(strings.Repeat("a", format.idLength)), core.FailureUnavailable},
 		"a commit that is not a commit": {repo, core.Commit("main"), core.FailureInvalidInput},
+		"an abbreviated commit":         {repo, core.Commit("abcdef12"), core.FailureInvalidInput},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -265,5 +307,58 @@ func TestACheckoutFailsAsTheInterfaceSays(t *testing.T) {
 	}
 	if entries, _ := os.ReadDir(base); len(entries) != 0 {
 		t.Errorf("left %v", entries)
+	}
+}
+
+// A job reads its task and gets its checkout only by a full id of the repository's own object
+// format. git reads other spellings as naming a commit: in a repository of SHA-256 objects the first
+// 40 digits of a commit are an abbreviation of it, and in one of SHA-1 objects a commit's 40 digits
+// followed by 24 more, or a branch named by 64 digits, name the commit. Each is a valid id of the
+// other format, and a job keyed by it would miss every result saved under the commit's own id, so
+// each is not a commit of the repository, exactly as a commit it lacks is not, and no checkout is
+// made for it.
+func TestAnIDOfTheOtherObjectFormatIsNotACommitOfTheRepository(t *testing.T) {
+	eachFormat(t, func(t *testing.T, format objectFormat) {
+		repo, commit := newRepoOf(t, format, tasktest.Files("t"))
+		var spellings []core.Commit
+		if format.idLength == 64 {
+			spellings = append(spellings, commit[:40])
+		} else {
+			padded := commit + core.Commit(strings.Repeat("0", 24))
+			named := core.Commit(strings.Repeat("ab", 32))
+			gitIn(t, repo, "branch", string(named), string(commit))
+			spellings = append(spellings, padded, named)
+		}
+		ctx := context.Background()
+		for _, other := range spellings {
+			if !other.Valid() {
+				t.Fatalf("%q is not a valid id of either format, so it asks nothing of the repository", other)
+			}
+			if got := gitIn(t, repo, "rev-parse", "--verify", string(other)+"^{commit}"); got != string(commit) {
+				t.Fatalf("git reads %q as %q, not as the commit %s: the case is not the one this test is about", other, got, commit)
+			}
+			base := t.TempDir()
+			_, _, err := gitwork.Checkouts{Base: base}.Checkout(ctx, repo, other)
+			wantNotFound(t, "Checkout of "+string(other), err)
+			if entries, _ := os.ReadDir(base); len(entries) != 0 {
+				t.Errorf("a refused checkout of %q left %v", other, entries)
+			}
+			_, err = gitwork.Tasks{}.Task(ctx, repo, other, "t")
+			wantNotFound(t, "Task at "+string(other), err)
+			_, err = gitwork.Tasks{}.Files(ctx, repo, other, []string{"."})
+			wantNotFound(t, "Files at "+string(other), err)
+		}
+		// The commit's own id reads the task, as it always did.
+		if _, err := (gitwork.Tasks{}).Task(ctx, repo, commit, "t"); err != nil {
+			t.Fatalf("Task at the commit's own id: %v", err)
+		}
+	})
+}
+
+func wantNotFound(t *testing.T, what string, err error) {
+	t.Helper()
+	var f *core.Failure
+	if !errors.As(err, &f) || f.Kind != core.FailureNotFound {
+		t.Errorf("%s: err = %v, want not_found", what, err)
 	}
 }

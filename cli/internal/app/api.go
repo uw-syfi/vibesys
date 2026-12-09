@@ -57,8 +57,8 @@ func (a *App) Submit(ctx context.Context, req SubmitRequest) (core.SubmitOutcome
 	if err != nil {
 		return core.SubmitOutcome{}, err
 	}
-	if !req.Spec.Commit.Valid() {
-		return core.SubmitOutcome{}, invalid("spec.commit: %q is not a full 40-digit commit id", req.Spec.Commit)
+	if err := req.Spec.Commit.Check("spec.commit"); err != nil {
+		return core.SubmitOutcome{}, err
 	}
 	if len(req.Note) > a.cfg.MaxNoteBytes {
 		return core.SubmitOutcome{}, invalid("note: %d bytes is over the limit of %d", len(req.Note), a.cfg.MaxNoteBytes)

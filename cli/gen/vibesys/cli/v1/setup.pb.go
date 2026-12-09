@@ -521,9 +521,9 @@ var File_vibesys_cli_v1_setup_proto protoreflect.FileDescriptor
 
 const file_vibesys_cli_v1_setup_proto_rawDesc = "" +
 	"\n" +
-	"\x1avibesys/cli/v1/setup.proto\x12\x0evibesys.cli.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x18vibesys/cli/v1/job.proto\x1a\x1bvibesys/cli/v1/result.proto\x1a\x19vibesys/cli/v1/task.proto\"g\n" +
-	"\tSetupBase\x12-\n" +
-	"\x06commit\x18\x01 \x01(\tB\x15\xbaH\x12r\x102\x0e^[0-9a-f]{40}$R\x06commit\x12+\n" +
+	"\x1avibesys/cli/v1/setup.proto\x12\x0evibesys.cli.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x18vibesys/cli/v1/job.proto\x1a\x1bvibesys/cli/v1/result.proto\x1a\x19vibesys/cli/v1/task.proto\"v\n" +
+	"\tSetupBase\x12<\n" +
+	"\x06commit\x18\x01 \x01(\tB$\xbaH!r\x1f2\x1d^([0-9a-f]{40}|[0-9a-f]{64})$R\x06commit\x12+\n" +
 	"\ftask_version\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\vtaskVersion\"\xed\x01\n" +
 	"\x0eSetupObjective\x12\x1b\n" +
 	"\x04name\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x04name\x12P\n" +
@@ -538,13 +538,13 @@ const file_vibesys_cli_v1_setup_proto_rawDesc = "" +
 	"objectives\x18\x01 \x03(\v2\x1e.vibesys.cli.v1.SetupObjectiveB\b\xbaH\x05\x92\x01\x02\x10\x10R\n" +
 	"objectives\x12%\n" +
 	"\x0echeck_declared\x18\x02 \x01(\bR\rcheckDeclared\x12-\n" +
-	"\x12benchmark_declared\x18\x03 \x01(\bR\x11benchmarkDeclared\"\xe8\x04\n" +
+	"\x12benchmark_declared\x18\x03 \x01(\bR\x11benchmarkDeclared\"\xf7\x04\n" +
 	"\bSetupJob\x12\x1e\n" +
 	"\x06job_id\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x05jobId\x129\n" +
 	"\x04kind\x18\x02 \x01(\x0e2\x17.vibesys.cli.v1.JobKindB\f\xbaH\t\x82\x01\x06\x10\x01\x18\x01\x18\x03R\x04kind\x12:\n" +
 	"\x05state\x18\x03 \x01(\x0e2\x18.vibesys.cli.v1.JobStateB\n" +
-	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\x05state\x12-\n" +
-	"\x06commit\x18\x04 \x01(\tB\x15\xbaH\x12r\x102\x0e^[0-9a-f]{40}$R\x06commit\x12+\n" +
+	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\x05state\x12<\n" +
+	"\x06commit\x18\x04 \x01(\tB$\xbaH!r\x1f2\x1d^([0-9a-f]{40}|[0-9a-f]{64})$R\x06commit\x12+\n" +
 	"\ftask_version\x18\x05 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\vtaskVersion\x12 \n" +
 	"\texit_code\x18\x06 \x01(\x05H\x00R\bexitCode\x88\x01\x01\x12K\n" +
 	"\brelation\x18\a \x01(\x0e2#.vibesys.cli.v1.SetupCommitRelationB\n" +
