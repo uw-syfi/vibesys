@@ -395,6 +395,7 @@ func (a *App) prepare(ctx context.Context, ref lifecycle.Ref, r lifecycle.Launch
 			return nil, false, err
 		}
 		launch.Plan = &plan
+		fingerprint = plan.Environment
 	}
 	err = a.call(ctx, func(ctx context.Context) error {
 		var err error
