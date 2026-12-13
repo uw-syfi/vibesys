@@ -61,7 +61,7 @@ func (a *App) keyFlow(ctx context.Context, sub core.Submission) (core.Submission
 	spec.Environment = kind
 	key, err := core.NewJobKey(core.KeyInputs{
 		Kind: spec.Settings.Kind(), Commit: spec.Commit, TaskVersion: t.Version,
-		Environment: fingerprint, Settings: spec.Settings, SchemaVersion: core.SchemaVersion, GPUs: spec.GPUs,
+		Environment: taskFingerprint(fingerprint, t.Backend), Settings: spec.Settings, SchemaVersion: core.SchemaVersion, GPUs: spec.GPUs,
 	})
 	sub.Spec, sub.Key, sub.Needs, sub.TaskVersion = spec, key, needsOf(kind, t.Needs), t.Version
 	return sub, err
@@ -267,7 +267,14 @@ func (a *App) planFlow(ctx context.Context, st store.Store, scope core.Scope, jo
 	if err != nil {
 		return flow.Plan{}, storeError{err}
 	}
-	return flow.Prepare(flow.Starting{Job: job, NoCache: job.NoCache, Task: tk, Environment: fingerprint, Saved: saved, GPUs: gpus})
+	return flow.Prepare(flow.Starting{Job: job, NoCache: job.NoCache, Task: tk, Environment: taskFingerprint(fingerprint, tk.Backend), Saved: saved, GPUs: gpus})
+}
+
+func taskFingerprint(f core.Fingerprint, backend core.BackendKind) core.Fingerprint {
+	if f.Kind == core.EnvironmentHost {
+		f.Backend = backend
+	}
+	return f
 }
 
 // taskAt reads the task as the commit has it. A daemon built without a source of tasks cannot run
