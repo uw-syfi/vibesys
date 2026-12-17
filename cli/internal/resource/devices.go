@@ -66,8 +66,9 @@ func PoolIDOf(kind core.ResourceKind, machine string) (core.PoolID, error) {
 }
 
 // CheckGroup refuses a group that no one may be given of a pool of the kind and size: an empty one,
-// one with a device outside the pool, and, for a kind whose groups are ranges
-// (core.ResourceKind.Contiguous), one with a gap. It names the device.
+// one with a device outside the pool, for a kind whose groups are ranges
+// (core.ResourceKind.Contiguous), one with a gap, and, for a kind whose groups are blocks
+// (core.ResourceKind.Blocks), a range that is no aligned block. It names the device.
 func CheckGroup(kind core.ResourceKind, g core.DeviceGroup, size core.GPUCount) error {
 	if g.Len() == 0 {
 		return invalid("the group has no device")
@@ -84,6 +85,9 @@ func CheckGroup(kind core.ResourceKind, g core.DeviceGroup, size core.GPUCount) 
 				return invalid("device %d follows device %d: a group of %s devices is a contiguous range", devices[i], devices[i-1], kind)
 			}
 		}
+	}
+	if kind.Blocks() && !g.IsBlockOf(size) {
+		return invalid("devices %d to %d: a group of %s devices is a power of two of them that starts at a multiple of its size, or all %d", devices[0], devices[len(devices)-1], kind, size.Int())
 	}
 	return nil
 }

@@ -132,6 +132,21 @@ count = 4              # a trn2.3xlarge: one device of 4 NeuronCores
 cores_per_device = 4
 ```
 
+A Google Cloud TPU VM (local or ssh): its pool counts chips. `count` is the host's chips (1, 2, 4
+or 8), and `devices` is `"accel"` when the chips are `/dev/accel*` (TPU v4, v5e, v5p) or `"vfio"`
+when they are `/dev/vfio/*` groups (TPU v6e and later). The CLI checks both. A task of the `tpu`
+backend needs `tpu`, and a job asks for 1, 2 or 4 chips or the whole host with `--gpus`.
+
+```toml
+version = "0.2"
+
+[placements.v6e]
+kind = "local"
+[placements.v6e.resources.tpu]
+count = 8              # a v6e-8: eight chips
+devices = "vfio"
+```
+
 For the other keys (accounts, time limits, mounts, standing allocations) read
 [the operator config in the CLI README](https://github.com/uw-syfi/vibesys/blob/main/cli/README.md#the-operator-config).
 Ask the user for each fact; never invent one.

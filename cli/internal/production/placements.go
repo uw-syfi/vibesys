@@ -16,6 +16,7 @@ import (
 	"github.com/uw-syfi/vibesys/cli/internal/backend/cpu"
 	neuronfacts "github.com/uw-syfi/vibesys/cli/internal/backend/neuron"
 	"github.com/uw-syfi/vibesys/cli/internal/backend/nvidia"
+	tpufacts "github.com/uw-syfi/vibesys/cli/internal/backend/tpu"
 	"github.com/uw-syfi/vibesys/cli/internal/clock"
 	"github.com/uw-syfi/vibesys/cli/internal/core"
 	"github.com/uw-syfi/vibesys/cli/internal/environment"
@@ -36,6 +37,7 @@ import (
 	"github.com/uw-syfi/vibesys/cli/internal/resource/kubernetes"
 	"github.com/uw-syfi/vibesys/cli/internal/resource/mounts"
 	"github.com/uw-syfi/vibesys/cli/internal/resource/neuron"
+	"github.com/uw-syfi/vibesys/cli/internal/resource/tpu"
 	"github.com/uw-syfi/vibesys/cli/internal/resource/rocm"
 	"github.com/uw-syfi/vibesys/cli/internal/runtimedir"
 	"github.com/uw-syfi/vibesys/cli/internal/task"
@@ -48,6 +50,8 @@ type machines struct {
 	offers       []core.PlacementOffer
 	// hostPool is the size of the pool host jobs take their GPUs from, unset when there is none.
 	hostPool core.GPUCount
+	// hostPoolKind is that pool's kind.
+	hostPoolKind core.ResourceKind
 	// claims are what the resources of each placement claim for a job that runs on it.
 	claims map[string][]core.Claim
 	probes map[string]app.Placement
@@ -152,7 +156,7 @@ func (p Process) machineEnvironments(op *cliv1.OperatorConfig, clk Clocks, dir r
 	var hostDevices resource.Devices
 	if hostPool != nil {
 		hostDevices = hostPool.devices
-		out.hostPool = hostPool.pool.Size
+		out.hostPool, out.hostPoolKind = hostPool.pool.Size, hostPool.kind
 	}
 	out.environments = environment.Kinds{
 		// A host job is given the GPUs of the machine's pool as variables, which nothing enforces.
@@ -463,6 +467,14 @@ func resources(r *cliv1.Resources, shell remote.Shell, where, gpus string, clk C
 	if r.GetNeuron() != nil {
 		// Always a pool: each job is given its range of NeuronCores (NeuronDevices).
 		res, err := neuron.New(neuron.Config{Machine: gpus, Facts: &neuronfacts.Devices{Shell: shell, Timers: clk}})
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, res)
+	}
+	if r.GetTpu() != nil {
+		// Always a pool: each job is given its block of chips (TPUDevices).
+		res, err := tpu.New(tpu.Config{Machine: gpus, Facts: &tpufacts.Chips{Shell: shell, Timers: clk}})
 		if err != nil {
 			return nil, err
 		}

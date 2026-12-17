@@ -8,7 +8,7 @@ The fastest kernel is the one you don't write. Before considering a custom Trito
 
 | If you're thinking of... | Check first |
 |:-------------------------|:------------|
-| attention + anything | the fused-attention kernels in [`platforms/`](../platforms/) for the selected backend (FlashInfer / FlashAttention on cuda, AITER on rocm, NKI flash on trainium) |
+| attention + anything | the fused-attention kernels in [`platforms/`](../platforms/) for the selected backend (FlashInfer / FlashAttention on cuda, AITER on rocm, NKI flash on trainium, Pallas ragged paged attention on tpu) |
 | RMSNorm, LayerNorm, SwiGLU, RoPE | flashinfer fused ops (`rmsnorm`, `fused_add_rmsnorm`, `silu_and_mul`, `apply_rope_pos_ids`); [liger-kernel](https://github.com/linkedin/Liger-Kernel) |
 | cross-entropy + logits scale | liger-kernel, flashinfer `logits_processor` |
 | MoE grouped-GEMM + dispatch | flashinfer `fused_moe`, `flashinfer.gemm.group_gemm_*`, vLLM fused_moe, SGLang `sgl-kernel` / CUTLASS-MoE |

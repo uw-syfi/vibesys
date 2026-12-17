@@ -33,6 +33,7 @@ var spelledAt = map[string][]string{
 	"cuda_visible_devices":    {"cli/internal/resource/gpu/", "cli/internal/environment/apptainer/cluster.go"},
 	"rocr_visible_devices":    {"cli/internal/resource/rocm/", "cli/internal/environment/apptainer/cluster.go"},
 	"neuron_rt_visible_cores": {"cli/internal/resource/neuron/"},
+	"tpu_visible_chips":       {"cli/internal/resource/tpu/"},
 }
 
 // Spellings returns the spellings the rule holds, sorted.

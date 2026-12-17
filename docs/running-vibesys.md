@@ -426,7 +426,7 @@ A task declares the compute backends it targets, as a top-level key of its
 
 ```toml
 version = "0.1"
-backends = ["cpu"]            # or ["cuda"], ["rocm"], ["trainium"], ["metal"]
+backends = ["cpu"]            # or ["cuda"], ["rocm"], ["trainium"], ["tpu"], ["metal"]
 ```
 
 A run takes its backend from the task, never from the CLI's default:
@@ -434,7 +434,7 @@ A run takes its backend from the task, never from the CLI's default:
 - One backend declared: the run uses it.
 - Several declared, in preference order: the run uses the first this host
   provides (`cuda` needs an NVIDIA GPU, `rocm` a `/dev/kfd`, `trainium` Neuron
-  devices, `metal` Apple Silicon; `cpu` always). When the host provides none, the first
+  devices, `tpu` TPU chips, `metal` Apple Silicon; `cpu` always). When the host provides none, the first
   is kept for run validation.
 - `--backend NAME` overrides the choice and must be one the task declares, else
   the run is refused before it starts.

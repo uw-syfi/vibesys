@@ -31,6 +31,9 @@ _BACKEND_PROFILERS: dict[ComputeBackend, ProfilerKind] = {
     ComputeBackend.METAL: ProfilerKind.TORCH,
     ComputeBackend.TRAINIUM: ProfilerKind.NEURON,
     ComputeBackend.ROCM: ProfilerKind.ROCPROF,
+    # No XProf profiler kind yet: TPU runs capture XProf traces through the
+    # tpu-agent-suite skills, so ``auto`` resolves to none.
+    ComputeBackend.TPU: ProfilerKind.NONE,
     ComputeBackend.CPU: ProfilerKind.LINUX_CPU,
 }
 

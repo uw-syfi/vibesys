@@ -153,6 +153,7 @@ if TYPE_CHECKING:
         TOOLCHAIN_FEATURES_PROJECT,
         toolchain_features,
     )
+    from vs_sandbox.tpu_backend import TpuBackend
     from vs_sandbox.trainium_backend import TrainiumBackend
 
 __all__ = [
@@ -243,6 +244,7 @@ __all__ = [
     "StepContainers",
     "SubprocessDockerCli",
     "SystemAcceleratorDiscovery",
+    "TpuBackend",
     "TrainiumBackend",
     "WorkspaceSandbox",
     "accelerator_unavailable",
@@ -352,6 +354,7 @@ _LAZY_EXPORTS = {
     "pick_gpu": ("gpu_monitor", "pick_gpu"),
     "LocalBackend": ("local_compute_backend", "LocalBackend"),
     "RocmBackend": ("rocm_backend", "RocmBackend"),
+    "TpuBackend": ("tpu_backend", "TpuBackend"),
     "TrainiumBackend": ("trainium_backend", "TrainiumBackend"),
     "AGENT_HOME": ("docker_sandbox", "AGENT_HOME"),
     "RUN_ID_LABEL": ("docker_sandbox", "RUN_ID_LABEL"),

@@ -144,6 +144,12 @@ type GPUs struct {
 	// Neuron lists the numbers of the AWS Neuron devices to pass, such as "0,1": the engine passes
 	// each as the device /dev/neuron<n>. It is never set with the others.
 	Neuron string
+	// TPU lists the numbers of the Google Cloud TPU chips to pass, such as "0,1": the engine passes
+	// each as the device /dev/accel<n>, or, with TPUVFIO, as /dev/vfio/<n> with /dev/vfio/vfio. It
+	// is never set with the others.
+	TPU string
+	// TPUVFIO says the chips are VFIO groups. It is set only with TPU.
+	TPUVFIO bool
 }
 
 // ContainerSpec is a container to start.
@@ -222,6 +228,12 @@ func (s ContainerSpec) Validate() error {
 		return invalid("the Neuron devices %s are passed with the GPUs of another vendor", s.GPUs.Neuron)
 	case s.GPUs.Neuron != "" && !gpuNumbersPattern.MatchString(s.GPUs.Neuron):
 		return invalid("%q is not a list of Neuron device numbers such as 0,1", s.GPUs.Neuron)
+	case s.GPUs.TPU != "" && (s.GPUs.Devices != "" || s.GPUs.NVIDIA != "" || s.GPUs.ROCm || s.GPUs.Runtime != "" || s.GPUs.Neuron != ""):
+		return invalid("the TPU chips %s are passed with the GPUs of another vendor", s.GPUs.TPU)
+	case s.GPUs.TPU != "" && !gpuNumbersPattern.MatchString(s.GPUs.TPU):
+		return invalid("%q is not a list of TPU chip numbers such as 0,1", s.GPUs.TPU)
+	case s.GPUs.TPUVFIO && s.GPUs.TPU == "":
+		return invalid("the TPU chips are said to be VFIO groups, and no chip is given")
 	case !networkPattern.MatchString(s.Network):
 		return invalid("%q is not a network mode", s.Network)
 	case s.Limit < 0:

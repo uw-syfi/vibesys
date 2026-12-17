@@ -84,6 +84,10 @@ you stop), so a miss costs one worker pass. Fill the Bold fields in
    skill (`neuron-agentic-development/neuron-safeguards/SKILL.md` under the domain skills
    folder): every launch requirement the plan pins must hold for the input revision, and a new
    kernel's first step includes its on-device startup self-test.
+   On backend `tpu`, check it against the checklist of the `tpu-safeguards` domain skill
+   (`tpu-agent-suite/tpu-safeguards/SKILL.md` under the domain skills folder) the same way:
+   every launch requirement the plan pins must hold for the input revision, and a new kernel's
+   first step runs it on the chip against the reference.
 5. Write the proposal as the plan's body, as in [proposal.md](references/proposal.md): one claim
    that can succeed or fail alone, the arithmetic, the files touched, and the smallest first step
    that reaches a measurable commit in one worker pass. Leave the status `open`. Decisions and

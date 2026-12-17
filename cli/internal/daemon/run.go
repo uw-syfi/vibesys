@@ -41,6 +41,7 @@ type Runtime struct {
 	Placements []core.PlacementOffer
 	// HostPool is the size of the GPU pool host jobs draw from (app.Config.HostPool).
 	HostPool        core.GPUCount
+	HostPoolKind    core.ResourceKind
 	PlacementReader *app.PlacementReader
 	Branches        gitrepo.Branches
 	// Repositories resolves a caller's directory to the repository its store is keyed by.
@@ -164,6 +165,7 @@ func Run(ctx context.Context, cfg Config) (err error) {
 		Environments:  cfg.Runtime.Environments,
 		Placements:    cfg.Runtime.Placements,
 		HostPool:      cfg.Runtime.HostPool,
+		HostPoolKind:  cfg.Runtime.HostPoolKind,
 		Supervisors:   cfg.Runtime.Supervisors,
 		Branches:      cfg.Runtime.Branches,
 		Repositories:  cfg.Runtime.Repositories,

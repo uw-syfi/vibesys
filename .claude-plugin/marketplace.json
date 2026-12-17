@@ -9,7 +9,7 @@
       "name": "vibesys",
       "source": "./skills",
       "description": "Resumable, measurement-driven optimization loop with parallel hypotheses, measurements and independent judging; the domain skills are in the vibesys-llm-serving, vibesys-database, vibesys-microservices, vibesys-cli-tools and vibesys-kernels-<backend> plugins.",
-      "version": "0.18.0",
+      "version": "0.19.0",
       "strict": false,
       "skills": [
         "./search/allocations",
@@ -32,7 +32,7 @@
       "name": "vibesys-llm-serving",
       "source": "./skills",
       "description": "Domain skills for optimizing LLM serving systems, including predictions from the ServingStudio simulator, for use with the vibesys optimization loop.",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "strict": false,
       "skills": [
         "./domains/serving-studio",
@@ -118,6 +118,21 @@
         "./domains/neuron-agentic-development/skills/neuron-nki-profile-querying",
         "./domains/neuron-agentic-development/skills/neuron-nki-profiling",
         "./domains/neuron-agentic-development/skills/neuron-nki-writing"
+      ]
+    },
+    {
+      "name": "vibesys-kernels-tpu",
+      "source": "./skills",
+      "description": "Domain skills for correct and fast Google Cloud TPU kernels, with Pallas kernel, code-reference and roofline skills adapted from Google's tpu-agent-suite, for use with the vibesys optimization loop.",
+      "version": "0.1.0",
+      "strict": false,
+      "skills": [
+        "./domains/kernel-correctness",
+        "./domains/kernel-performance",
+        "./domains/tpu-agent-suite/skills/code-reference",
+        "./domains/tpu-agent-suite/skills/roofline-analysis",
+        "./domains/tpu-agent-suite/skills/write-tpu-kernels",
+        "./domains/tpu-agent-suite/tpu-safeguards"
       ]
     },
     {

@@ -97,10 +97,20 @@ type GPUs struct {
 	// docker environment passes each as the device /dev/neuron<n>. Which of their NeuronCores the
 	// container uses is up to the variables in GPUEnv. It is never set with the others.
 	Neuron string
+	// TPU lists the numbers of the Google Cloud TPU device nodes the container gets, such as "0,1":
+	// the docker environment passes each as the device /dev/accel<n>, or, with TPUVFIO, as the VFIO
+	// group /dev/vfio/<n> beside the VFIO container device /dev/vfio/vfio. The variables in GPUEnv
+	// tell libtpu which chips are the container's. It is never set with the others.
+	TPU string
+	// TPUVFIO says the machine's TPU chips are VFIO groups (TPU v6e and later), not accel devices.
+	// It is set only with TPU.
+	TPUVFIO bool
 }
 
 // Given reports whether the container gets GPUs of any kind.
-func (g GPUs) Given() bool { return g.Devices != "" || g.NVIDIA != "" || g.ROCm || g.Neuron != "" }
+func (g GPUs) Given() bool {
+	return g.Devices != "" || g.NVIDIA != "" || g.ROCm || g.Neuron != "" || g.TPU != ""
+}
 
 var (
 	factName    = regexp.MustCompile(`^[a-z][a-z0-9_]{0,62}$`)
@@ -172,6 +182,12 @@ func (a Attachment) Validate() error {
 		return invalid("Neuron devices are passed with the GPUs of another vendor")
 	case a.GPUs.Neuron != "" && !deviceList.MatchString(a.GPUs.Neuron):
 		return invalid("%q is not a list of Neuron device numbers such as 0,1", a.GPUs.Neuron)
+	case a.GPUs.TPU != "" && (a.GPUs.Devices != "" || a.GPUs.NVIDIA != "" || a.GPUs.ROCm || a.GPUs.Runtime != "" || a.GPUs.Neuron != ""):
+		return invalid("TPU chips are passed with the GPUs of another vendor")
+	case a.GPUs.TPU != "" && !deviceList.MatchString(a.GPUs.TPU):
+		return invalid("%q is not a list of TPU chip numbers such as 0,1", a.GPUs.TPU)
+	case a.GPUs.TPUVFIO && a.GPUs.TPU == "":
+		return invalid("the TPU chips are said to be VFIO groups, and no chip is given")
 	}
 	return nil
 }

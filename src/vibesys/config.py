@@ -104,7 +104,7 @@ class BackendCfg(_Strict):
         default=DEFAULT_COMPUTE_BACKEND,
         description=(
             "Compute backend, coerced from the TOML string. One of: cuda, metal, "
-            "trainium, rocm, cpu."
+            "trainium, tpu, rocm, cpu."
         ),
     )
 

@@ -12,12 +12,12 @@ import (
 
 // facts is a Fake of what a vendor's tool reads of a machine.
 type facts struct {
-	count, perDevice string
-	err              error
+	count, perDevice, layout string
+	err                      error
 }
 
 func (f facts) ProbeFacts(context.Context) (map[string]string, error) {
-	return map[string]string{"gpu_count": f.count, "per_device": f.perDevice}, f.err
+	return map[string]string{"gpu_count": f.count, "per_device": f.perDevice, "layout": f.layout}, f.err
 }
 
 // A pool of NeuronCores is refused when its count or its cores_per_device is not the machine's,
@@ -40,9 +40,34 @@ func TestAPoolOfNeuronCoresMustBeTheMachines(t *testing.T) {
 		{"4", "2", "placements.trn.resources.neuron.cores_per_device = 4, and each device of local has 2 NeuronCores"},
 		{"4", "", ""},
 	} {
-		err := checkPool(t.Context(), pools["trn"], count(c.n, c.per), 4)
+		err := checkPool(t.Context(), pools["trn"], count(c.n, c.per), 4, "")
 		if c.want == "" && err != nil || c.want != "" && (err == nil || !strings.Contains(err.Error(), c.want)) {
 			t.Errorf("a machine of %s cores, %s per device: %v, want %q", c.n, c.per, err, c.want)
+		}
+	}
+}
+
+// A pool of TPU chips is refused when its count or its devices layout is not the machine's, naming
+// the key; a machine whose layout is not read gives no verdict on it.
+func TestAPoolOfTPUChipsMustBeTheMachines(t *testing.T) {
+	op := parse(t, "[placements.v6e]\nkind = \"local\"\n[placements.v6e.resources.tpu]\ncount = 8\ndevices = \"vfio\"\n")
+	pools, err := poolsOf(op)
+	if err != nil || pools["v6e"] == nil || pools["v6e"].kind != core.ResourceTPU {
+		t.Fatalf("poolsOf: %v, %v", pools, err)
+	}
+	if id, size := pools["v6e"].devices.Pool(); id != "tpu:local" || size.Int() != 8 {
+		t.Errorf("the pool is %s of %d", id, size.Int())
+	}
+	for _, c := range []struct{ n, layout, want string }{
+		{"8", "vfio", ""},
+		{"4", "vfio", "placements.v6e.resources.tpu.count = 8, and local has 4 TPU chips"},
+		{"8", "accel", `placements.v6e.resources.tpu.devices = "vfio", and the TPU chips of local are "accel" devices`},
+		{"8", "", ""},
+	} {
+		count := countOf{facts: facts{count: c.n, layout: c.layout}, fact: "gpu_count", unit: "TPU chips", layout: "layout"}
+		err := checkPool(t.Context(), pools["v6e"], count, 0, "vfio")
+		if c.want == "" && err != nil || c.want != "" && (err == nil || !strings.Contains(err.Error(), c.want)) {
+			t.Errorf("a machine of %s chips, %q devices: %v, want %q", c.n, c.layout, err, c.want)
 		}
 	}
 }
@@ -56,12 +81,12 @@ func TestAPoolThatIsNotTheMachinesGPUsIsRefusedNamingItsKey(t *testing.T) {
 		t.Fatalf("poolsOf: %v, %v", pools, err)
 	}
 	for count, want := range map[string]string{"8": "", "4": "placements.pod.resources.gpu.count = 8, and local has 4 GPUs", "16": "has 16 GPUs", "": "", "x": ""} {
-		err := checkPool(t.Context(), pools["pod"], countOf{facts: facts{count: count}, fact: "gpu_count", unit: "GPUs"}, 0)
+		err := checkPool(t.Context(), pools["pod"], countOf{facts: facts{count: count}, fact: "gpu_count", unit: "GPUs"}, 0, "")
 		if want == "" && err != nil || want != "" && (err == nil || !strings.Contains(err.Error(), want)) {
 			t.Errorf("a machine with %q GPUs: %v, want %q", count, err, want)
 		}
 	}
-	if err := checkPool(t.Context(), pools["pod"], countOf{facts: facts{err: errors.New("no nvidia-smi")}, fact: "gpu_count", unit: "GPUs"}, 0); err != nil {
+	if err := checkPool(t.Context(), pools["pod"], countOf{facts: facts{err: errors.New("no nvidia-smi")}, fact: "gpu_count", unit: "GPUs"}, 0, ""); err != nil {
 		t.Errorf("a machine that cannot be read: %v, want no verdict", err)
 	}
 }

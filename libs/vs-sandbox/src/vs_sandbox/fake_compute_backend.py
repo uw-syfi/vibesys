@@ -41,10 +41,12 @@ class FakeAcceleratorDiscovery:
         *,
         trainium: AcceleratorInventory | None = None,
         rocm: AcceleratorInventory | None = None,
+        tpu: AcceleratorInventory | None = None,
     ) -> None:
-        """Store deterministic accelerator inventories for both platforms."""
+        """Store deterministic accelerator inventories for each platform."""
         self._trainium = trainium or AcceleratorInventory()
         self._rocm = rocm or AcceleratorInventory()
+        self._tpu = tpu or AcceleratorInventory()
 
     def discover_trainium(self) -> AcceleratorInventory:
         """Return the configured Trainium inventory."""
@@ -53,6 +55,10 @@ class FakeAcceleratorDiscovery:
     def discover_rocm(self) -> AcceleratorInventory:
         """Return the configured ROCm inventory."""
         return self._rocm
+
+    def discover_tpu(self) -> AcceleratorInventory:
+        """Return the configured TPU inventory."""
+        return self._tpu
 
 
 @dataclass(frozen=True, slots=True)

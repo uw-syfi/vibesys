@@ -454,14 +454,16 @@ def _gpu_device_nodes() -> list[Path]:
 
     ``--dev`` mounts a minimal devtmpfs that omits every accelerator node, so
     anything the agent must reach to exercise its own code has to be bound back
-    explicitly. That covers NVIDIA GPUs, DRI render nodes, and AWS Neuron
-    devices for the Trainium backend's local (non-Docker) path.
+    explicitly. That covers NVIDIA GPUs, DRI render nodes, AWS Neuron devices
+    for the Trainium backend's local (non-Docker) path, and Cloud TPU chips
+    (``accel*``, and the ``vfio`` directory on v6e and later) for the TPU
+    backend's.
     """
     dev = Path("/dev")
     if not dev.exists():
         return []
     nodes: list[Path] = []
-    for pattern in ("nvidia*", "nvidia-uvm*", "nvidia-caps", "neuron*"):
+    for pattern in ("nvidia*", "nvidia-uvm*", "nvidia-caps", "neuron*", "accel*", "vfio"):
         nodes.extend(sorted(dev.glob(pattern)))
     # ``/dev/dri`` (render nodes) for non-NVIDIA / integrated GPUs.
     dri = dev / "dri"

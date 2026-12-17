@@ -104,6 +104,7 @@ enum Backend {
   BACKEND_ROCM = 3 [(vibesys.host.v1.adapter_spelling) = "rocm"];
   BACKEND_METAL = 4 [(vibesys.host.v1.adapter_spelling) = "metal"];
   BACKEND_TRAINIUM = 5 [(vibesys.host.v1.adapter_spelling) = "trainium"];
+  BACKEND_TPU = 6 [(vibesys.host.v1.adapter_spelling) = "tpu"];
 }
 
 enum ExampleDomain {

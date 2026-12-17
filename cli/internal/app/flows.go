@@ -300,7 +300,7 @@ func (a *App) eligibleOf(kind core.EnvironmentKind, needs []core.ResourceKind, r
 func (a *App) checkGPUs(spec core.JobSpec, task string, needsKnown bool, needs []core.ResourceKind, kind core.EnvironmentKind, eligible []string) error {
 	var where []core.GPUPlace
 	if kind != core.EnvironmentDocker {
-		where = []core.GPUPlace{{Name: "this machine", Pool: a.cfg.HostPool}}
+		where = []core.GPUPlace{{Name: "this machine", Pool: a.cfg.HostPool, Kind: a.cfg.HostPoolKind}}
 	}
 	for _, name := range eligible {
 		if kind != core.EnvironmentDocker {
@@ -309,6 +309,11 @@ func (a *App) checkGPUs(spec core.JobSpec, task string, needsKnown bool, needs [
 		place := core.GPUPlace{Name: name}
 		if i := slices.IndexFunc(a.cfg.Placements, func(o core.PlacementOffer) bool { return o.Name == name }); i >= 0 {
 			place.Pool = a.cfg.Placements[i].Pool
+			for _, k := range a.cfg.Placements[i].Resources {
+				if slices.Contains(core.DeviceKinds(), k) {
+					place.Kind = k
+				}
+			}
 		}
 		where = append(where, place)
 	}

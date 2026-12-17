@@ -132,8 +132,10 @@ func refusal(spec Spec, placement core.PlacementOffer) error {
 		return unavailable("the task targets the rocm backend, and the placement %q passes no AMD GPU into a container; give it a rocm resource in the operator config, or run it on the host with --env host", placement.Name)
 	case backend == core.BackendTrainium && placement.Lacks([]core.ResourceKind{core.ResourceNeuron}) != "":
 		return unavailable("the task targets the trainium backend, and the placement %q passes no Neuron device into a container; give it a neuron resource in the operator config, or run it on the host with --env host", placement.Name)
-	case backend != core.BackendCPU && backend != core.BackendCUDA && backend != core.BackendROCm && backend != core.BackendTrainium:
-		return unavailable("the task targets the %q backend, and a container of this build gets accelerators only for the cuda, rocm and trainium backends; run it on the host with --env host", backend)
+	case backend == core.BackendTPU && placement.Lacks([]core.ResourceKind{core.ResourceTPU}) != "":
+		return unavailable("the task targets the tpu backend, and the placement %q passes no TPU chip into a container; give it a tpu resource in the operator config, or run it on the host with --env host", placement.Name)
+	case backend != core.BackendCPU && backend != core.BackendCUDA && backend != core.BackendROCm && backend != core.BackendTrainium && backend != core.BackendTPU:
+		return unavailable("the task targets the %q backend, and a container of this build gets accelerators only for the cuda, rocm, trainium and tpu backends; run it on the host with --env host", backend)
 	case spec.NestedDocker:
 		return unavailable("the task starts containers of its own (docker_in_docker = true), and a container of this build has no container runtime in it; run it on the host with --env host")
 	}

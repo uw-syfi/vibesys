@@ -149,6 +149,7 @@ var backendKinds = []struct {
 	{core.BackendROCm, cliv1.BackendKind_BACKEND_KIND_ROCM},
 	{core.BackendMetal, cliv1.BackendKind_BACKEND_KIND_METAL},
 	{core.BackendTrainium, cliv1.BackendKind_BACKEND_KIND_TRAINIUM},
+	{core.BackendTPU, cliv1.BackendKind_BACKEND_KIND_TPU},
 }
 
 // BackendKind returns the contract's value for a backend.
@@ -288,6 +289,7 @@ var resourceKinds = []struct {
 	{core.ResourceMounts, cliv1.ResourceKind_RESOURCE_KIND_MOUNTS},
 	{core.ResourceROCm, cliv1.ResourceKind_RESOURCE_KIND_ROCM},
 	{core.ResourceNeuron, cliv1.ResourceKind_RESOURCE_KIND_NEURON},
+	{core.ResourceTPU, cliv1.ResourceKind_RESOURCE_KIND_TPU},
 }
 
 // ResourceKind returns the contract's value for a resource kind.

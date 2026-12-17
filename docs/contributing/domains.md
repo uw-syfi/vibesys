@@ -160,9 +160,11 @@ files define the actual API, supported inputs, tolerances, and score.
 
 The preset `skills/domains/` root includes the backend-neutral
 `kernel-correctness` and `kernel-performance` on every backend,
-`kernel-ncu-analysis` and `kernel-timeline-analysis` on CUDA, and
+`kernel-ncu-analysis` and `kernel-timeline-analysis` on CUDA,
 `kernel-rocprof-analysis` on ROCm. Their sidecar metadata loads them only for
-`kernel-writing`. To add task-specific skills while keeping
+`kernel-writing`. On TPU the `tpu-agent-suite` pack (`write-tpu-kernels`, `code-reference`,
+`roofline-analysis`, `tpu-safeguards`) loads too, for `kernel-writing` and `llm-serving`
+alike, as the Neuron pack does on Trainium. To add task-specific skills while keeping
 these presets, pass `--extra-skills PATH`. Use `--skills-dir PATH` to replace the
 presets entirely. See [CLI skill flags](../cli-flags.md#skills) for the loading
 rules.

@@ -1,0 +1,7 @@
+[[rule]]
+path = "skills"
+backends = ["tpu"]
+
+[[rule]]
+path = "tpu-safeguards"
+backends = ["tpu"]

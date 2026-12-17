@@ -52,6 +52,13 @@ NKI_SKILL_NAMES = {
     "neuron-nki-writing",
     "neuron-safeguards",
 }
+TPU_WRAPPER_DIR = PROJECT_ROOT / "skills" / "domains" / "tpu-agent-suite"
+TPU_SKILL_NAMES = {
+    "code-reference",
+    "roofline-analysis",
+    "tpu-safeguards",
+    "write-tpu-kernels",
+}
 DIAL9_PACK_DIR = PROJECT_ROOT / "skills" / "domains" / "dial9-tokio"
 DIAL9_SKILL_NAMES = {
     "dial9-rank-bottlenecks",
@@ -124,6 +131,18 @@ def test_cuda_filters_out_trainium_scoped_nki_skills(tmp_path: Path) -> None:
     names = _skill_names(skills)
     assert "serving-systems" in names
     assert names.isdisjoint(NKI_SKILL_NAMES)
+
+
+@pytest.mark.parametrize("domain", [DomainName.LLM_SERVING, DomainName.KERNEL_WRITING])
+@pytest.mark.parametrize("backend", list(ComputeBackend))
+def test_tpu_skills_load_on_the_tpu_backend_alone(
+    tmp_path: Path, backend: ComputeBackend, domain: DomainName
+) -> None:
+    """The TPU pack serves both serving and kernel tasks, and never reaches another backend."""
+    _, skills, _ = load_config_and_skills(_args(tmp_path, backend), domain=domain)
+
+    loaded = TPU_SKILL_NAMES & _skill_names(skills)
+    assert loaded == (TPU_SKILL_NAMES if backend is ComputeBackend.TPU else set())
 
 
 @pytest.mark.parametrize("domain", [DomainName.GENERIC, DomainName.MICROSERVICES])
@@ -369,6 +388,7 @@ def test_all_repository_skill_metadata_is_valid() -> None:
         assert metadata[name].domains == (DomainName.DATABASE, DomainName.MICROSERVICES)
         assert metadata[name].backends is None
     assert set(metadata) >= NKI_SKILL_NAMES
+    assert set(metadata) >= TPU_SKILL_NAMES
 
 
 def test_kernel_skills_follow_domain_and_backend(tmp_path: Path) -> None:
@@ -435,6 +455,13 @@ def test_all_nki_skills_inherit_trainium_scope_from_wrapper_sidecar() -> None:
     metadata = {m.skill_dir.name: m for m in validate_skill_tree(NKI_WRAPPER_DIR)}
     assert set(metadata) == NKI_SKILL_NAMES
     assert all(m.backends == (ComputeBackend.TRAINIUM,) for m in metadata.values())
+    assert all(m.domains is None for m in metadata.values())
+
+
+def test_all_tpu_skills_inherit_tpu_scope_from_wrapper_sidecar() -> None:
+    metadata = {m.skill_dir.name: m for m in validate_skill_tree(TPU_WRAPPER_DIR)}
+    assert set(metadata) == TPU_SKILL_NAMES
+    assert all(m.backends == (ComputeBackend.TPU,) for m in metadata.values())
     assert all(m.domains is None for m in metadata.values())
 
 

@@ -57,6 +57,7 @@ const (
 	VendorAWS    AcceleratorVendor = "aws"
 	VendorApple  AcceleratorVendor = "apple"
 	VendorCPU    AcceleratorVendor = "cpu"
+	VendorGoogle AcceleratorVendor = "google"
 )
 
 // AcceleratorModel is which device of a vendor. The empty value is any model of the vendor.
@@ -75,6 +76,10 @@ const (
 	ModelA100         AcceleratorModel = "a100"
 	ModelTrainium2    AcceleratorModel = "trainium2"
 	ModelAppleSilicon AcceleratorModel = "apple_silicon"
+	ModelTPUv5e       AcceleratorModel = "tpu_v5e"
+	ModelTPUv5p       AcceleratorModel = "tpu_v5p"
+	ModelTPUv6e       AcceleratorModel = "tpu_v6e"
+	ModelTPU7x        AcceleratorModel = "tpu_7x"
 	ModelOther        AcceleratorModel = "other"
 )
 

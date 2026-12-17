@@ -76,6 +76,8 @@ type Config struct {
 	// there is none. A submission's GPU count is checked against it and against the Pool of the
 	// placements it may run on (core.CheckGPUAsk).
 	HostPool core.GPUCount
+	// HostPoolKind is the kind of that pool, which says the counts it can give.
+	HostPoolKind core.ResourceKind
 
 	// Outputs reads back the files command jobs kept as their outputs. Without it the daemon lists
 	// a job's outputs and refuses to send their content, as unavailable.

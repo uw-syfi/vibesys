@@ -357,7 +357,10 @@ func (r *run) containerSpec(b *box, id string, img Image, as role, url string) (
 		}
 		mounts = append(mounts, Mount{Host: m.Host, Container: m.Container, ReadOnly: m.ReadOnly})
 	}
-	gpus := GPUs{Devices: given.GPUs.Devices, NVIDIA: given.GPUs.NVIDIA, Runtime: given.GPUs.Runtime, ROCm: given.GPUs.ROCm, Neuron: given.GPUs.Neuron}
+	gpus := GPUs{
+		Devices: given.GPUs.Devices, NVIDIA: given.GPUs.NVIDIA, Runtime: given.GPUs.Runtime, ROCm: given.GPUs.ROCm, Neuron: given.GPUs.Neuron,
+		TPU: given.GPUs.TPU, TPUVFIO: given.GPUs.TPUVFIO,
+	}
 	b.check = given.Check
 	given.Env = maps.Clone(given.Env)
 	maps.Copy(given.Env, given.GPUEnv)
@@ -489,6 +492,7 @@ var twoImageShares = map[core.ResourceKind]map[role]share{
 	core.ResourceGPU:        {roleServer: {given: true}},
 	core.ResourceROCm:       {roleServer: {given: true}},
 	core.ResourceNeuron:     {roleServer: {given: true}},
+	core.ResourceTPU:        {roleServer: {given: true}},
 	core.ResourceMounts:     {roleServer: {given: true, readOnly: true}, roleBeside: {given: true, readOnly: true}},
 	core.ResourceKubernetes: {roleBeside: {given: true}},
 }

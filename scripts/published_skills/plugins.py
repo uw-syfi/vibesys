@@ -42,6 +42,11 @@ PLUGIN_SKILLS: Mapping[str, tuple[str, ...]] = MappingProxyType(
             "./domains/kernel-performance",
             "./domains/neuron-agentic-development",
         ),
+        "vibesys-kernels-tpu": (
+            "./domains/kernel-correctness",
+            "./domains/kernel-performance",
+            "./domains/tpu-agent-suite",
+        ),
         "vibesys-cli-tools": ("./domains/cli-tool-optimization",),
     }
 )
