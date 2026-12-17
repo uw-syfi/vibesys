@@ -1,8 +1,9 @@
 // Package devicestest is the contract every resource.Devices passes: the pool it declares, and, for
 // every group of devices of the pool, that what it gives a container and a host process names
 // exactly the group, the same way on every call, that its check is the container's and the same on
-// every call, and that a group outside the pool, an empty one, or, for a kind whose groups are
-// ranges, one with a gap, is refused naming the device. Each implementation's tests run it, the Fake's included, so a test
+// every call, and that a group outside the pool, an empty one, for a kind whose groups are
+// ranges, one with a gap, and, for a kind whose groups are blocks, a range that is no aligned block,
+// is refused naming the device. Each implementation's tests run it, the Fake's included, so a test
 // that uses the Fake in place of a vendor's role tests what the vendor's does.
 //
 // The suite does not know a vendor's variables or flags. It reads the device numbers an attachment
@@ -28,6 +29,10 @@ type Subject struct {
 	Devices resource.Devices
 	// Kind is the kind it must report.
 	Kind core.ResourceKind
+	// Shape names the variables the role sets that say the shape of a group, not its devices, such
+	// as libtpu's TPU_CHIPS_PER_PROCESS_BOUNDS ("1,2,1"): the contract does not read them as device
+	// numbers.
+	Shape []string
 }
 
 // Groups is how many groups of a pool a case draws.
@@ -68,7 +73,7 @@ func Run(t *testing.T, make func(t *testing.T) Subject) {
 			if !a.GPUs.Given() {
 				t.Errorf("Container(%v) gives no GPU", g.Devices())
 			}
-			named := namedIn(a)
+			named := namedIn(a, s.Shape)
 			if len(named) == 0 || !allEqual(named, g) {
 				t.Errorf("Container(%v) names the devices %v, want exactly the group's", g.Devices(), named)
 			}
@@ -89,7 +94,7 @@ func Run(t *testing.T, make func(t *testing.T) Subject) {
 			if err := a.Validate(); err != nil {
 				t.Fatalf("Process(%v) gives variables that are not valid: %v", g.Devices(), err)
 			}
-			named := listsIn(vars)
+			named := listsIn(vars, s.Shape)
 			if len(named) == 0 || !allEqual(named, g) {
 				t.Errorf("Process(%v) names the devices %v, want exactly the group's", g.Devices(), named)
 			}
@@ -112,15 +117,15 @@ func Run(t *testing.T, make func(t *testing.T) Subject) {
 			if err1 != nil || err2 != nil {
 				t.Fatalf("Container: %v, %v", err1, err2)
 			}
-			for _, d := range namedIn(ca) {
-				if slices.Contains(namedIn(cb), d) {
+			for _, d := range namedIn(ca, s.Shape) {
+				if slices.Contains(namedIn(cb, s.Shape), d) {
 					t.Fatalf("the containers of %v and %v both name device %d", a.Devices(), b.Devices(), d)
 				}
 			}
 			pa, _ := s.Devices.Process(a)
 			pb, _ := s.Devices.Process(b)
-			for _, d := range listsIn(pa) {
-				if slices.Contains(listsIn(pb), d) {
+			for _, d := range listsIn(pa, s.Shape) {
+				if slices.Contains(listsIn(pb, s.Shape), d) {
 					t.Fatalf("the processes of %v and %v both name device %d", a.Devices(), b.Devices(), d)
 				}
 			}
@@ -170,6 +175,38 @@ func Run(t *testing.T, make func(t *testing.T) Subject) {
 			}
 			if _, err := s.Devices.Check(gapped); !isInvalid(err) {
 				t.Errorf("Check(%v): %v, want an invalid-input failure", gapped.Devices(), err)
+			}
+		}
+	})
+	t.Run("a range of a kind whose groups are blocks is refused, and a device named, when it is no aligned block", func(t *testing.T) {
+		s := make(t)
+		_, size := s.Devices.Pool()
+		if !s.Kind.Blocks() {
+			return // any range of the pool may be given
+		}
+		for lo := range size.Int() {
+			for hi := lo; hi < size.Int(); hi++ {
+				numbers := make([]uint32, 0, hi-lo+1)
+				for d := lo; d <= hi; d++ {
+					numbers = append(numbers, uint32(d))
+				}
+				g, err := core.ParseDeviceGroup(numbers, size, "test")
+				if err != nil {
+					t.Fatal(err)
+				}
+				if g.IsBlockOf(size) {
+					continue
+				}
+				want := strconv.Itoa(lo)
+				if _, err := s.Devices.Container(g); !isInvalid(err) || !strings.Contains(err.Error(), want) {
+					t.Errorf("Container(%v): %v, want an invalid-input failure naming %s", g.Devices(), err, want)
+				}
+				if _, err := s.Devices.Process(g); !isInvalid(err) {
+					t.Errorf("Process(%v): %v, want an invalid-input failure", g.Devices(), err)
+				}
+				if _, err := s.Devices.Check(g); !isInvalid(err) {
+					t.Errorf("Check(%v): %v, want an invalid-input failure", g.Devices(), err)
+				}
 			}
 		}
 	})
@@ -268,9 +305,13 @@ func randomHeld(t *testing.T, r *rand.Rand, size core.GPUCount, most int) []core
 }
 
 // disjointPair draws two groups of a pool of two devices or more that share no device: two ranges
-// side by side for a kind whose groups are ranges.
+// side by side for a kind whose groups are ranges, and two aligned blocks for one whose groups are
+// blocks.
 func disjointPair(t *testing.T, r *rand.Rand, kind core.ResourceKind, size core.GPUCount) (core.DeviceGroup, core.DeviceGroup) {
 	t.Helper()
+	if kind.Blocks() {
+		return disjointBlocks(t, r, size)
+	}
 	perm := r.Perm(size.Int())
 	cut := 1 + r.IntN(size.Int()-1)
 	if kind.Contiguous() {
@@ -296,17 +337,45 @@ func disjointPair(t *testing.T, r *rand.Rand, kind core.ResourceKind, size core.
 	return split(perm[:cut]), split(perm[cut:])
 }
 
+// disjointBlocks draws two aligned blocks of the pool that share no device: two blocks of one size
+// that fit in the pool, at two different multiples of it.
+func disjointBlocks(t *testing.T, r *rand.Rand, size core.GPUCount) (core.DeviceGroup, core.DeviceGroup) {
+	t.Helper()
+	var sizes []int
+	for n := 1; 2*n <= size.Int(); n *= 2 {
+		sizes = append(sizes, n)
+	}
+	n := sizes[r.IntN(len(sizes))]
+	slots := r.Perm(size.Int() / n)
+	block := func(slot int) core.DeviceGroup {
+		numbers := make([]uint32, n)
+		for i := range numbers {
+			numbers[i] = uint32(slot*n + i)
+		}
+		g, err := core.ParseDeviceGroup(numbers, size, "test")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return g
+	}
+	return block(slots[0]), block(slots[1])
+}
+
 // namedIn is the device numbers an attachment names: those of its GPUs, and the lists in the
 // variables set for the GPUs.
-func namedIn(a resource.Attachment) []int {
-	return append(listsIn(map[string]string{"gpus": a.GPUs.NVIDIA}), listsIn(a.GPUEnv)...)
+func namedIn(a resource.Attachment, shape []string) []int {
+	return append(listsIn(map[string]string{"gpus": a.GPUs.NVIDIA}, nil), listsIn(a.GPUEnv, shape)...)
 }
 
 // listsIn is the device numbers the variables name: the ones whose value is a list of numbers
-// such as "0,1,5". A value that is not one, such as an ordering, names none.
-func listsIn(vars map[string]string) []int {
+// such as "0,1,5", other than the variables of shape. A value that is not one, such as an
+// ordering, names none.
+func listsIn(vars map[string]string, shape []string) []int {
 	var out []int
-	for _, v := range vars {
+	for k, v := range vars {
+		if slices.Contains(shape, k) {
+			continue
+		}
 		var list []int
 		ok := v != ""
 		for part := range strings.SplitSeq(v, ",") {

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math/bits"
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -157,9 +158,50 @@ func TakeRange(size GPUCount, held []DeviceGroup, n GPUCount) (DeviceGroup, bool
 	return DeviceGroup{}, false
 }
 
-// TakeFor picks the devices of a job of the pool: a contiguous range when the pool's kind needs one
-// (TakeRange), otherwise as TakeDevices does. A pool id that names no kind takes as TakeDevices.
+// IsBlock says whether n devices are a group a pool of the size whose kind gives blocks
+// (ResourceKind.Blocks) can give: a power of two no larger than the pool, or the whole pool.
+func IsBlock(size, n GPUCount) bool {
+	return size.IsSet() && n.IsSet() && n.n <= size.n && (n.n == size.n || n.n&(n.n-1) == 0)
+}
+
+// TakeBlock picks n devices of a pool of the size that no group of held has, as an aligned block:
+// the lowest wholly free run of n devices that starts at a multiple of n, or the whole pool when n is
+// its size. It reports false, and the empty group, when n is no block of the pool (IsBlock) or no
+// such block is free; a job then waits for one, though as many devices may be free elsewhere. It is
+// pure and deterministic.
+func TakeBlock(size GPUCount, held []DeviceGroup, n GPUCount) (DeviceGroup, bool) {
+	if !IsBlock(size, n) {
+		return DeviceGroup{}, false
+	}
+	busy := busyOf(size, held)
+	for start := uint8(0); start <= size.n-n.n; start += n.n {
+		mask := (uint64(1)<<n.n - 1) << start
+		if n.n == 64 {
+			mask = ^uint64(0)
+		}
+		if busy&mask == 0 {
+			return contiguous(start, n.n), true
+		}
+	}
+	return DeviceGroup{}, false
+}
+
+// IsBlockOf says whether the group is one TakeBlock can give of a pool of the size: an aligned block.
+func (g DeviceGroup) IsBlockOf(size GPUCount) bool {
+	n, err := ParseGPUCount(uint32(len(g.idx)), "group")
+	if err != nil || !g.IsRange() || !IsBlock(size, n) {
+		return false
+	}
+	return n.n == size.n || uint8(g.idx[0])%n.n == 0
+}
+
+// TakeFor picks the devices of a job of the pool: an aligned block when the pool's kind needs one
+// (TakeBlock), a contiguous range when it needs one (TakeRange), otherwise as TakeDevices does. A
+// pool id that names no kind takes as TakeDevices.
 func TakeFor(pool PoolID, size GPUCount, held []DeviceGroup, n GPUCount) (DeviceGroup, bool) {
+	if pool.Kind().Blocks() {
+		return TakeBlock(size, held, n)
+	}
 	if pool.Kind().Contiguous() {
 		return TakeRange(size, held, n)
 	}
@@ -253,10 +295,32 @@ func (g Grant) CheckFor(spec JobSpec) error {
 
 // GPUPlace is a place a job may run, as the GPUs it asks for are checked against: a placement of
 // the operator config by its name, or this machine for a host job. Pool is the size of its pool of
-// GPUs, and unset for a place that has none.
+// GPUs, and unset for a place that has none; Kind is the pool's kind, which says the counts it can
+// give (ResourceKind.Blocks), and empty for a pool that gives any count up to its size.
 type GPUPlace struct {
 	Name string
 	Pool GPUCount
+	Kind ResourceKind
+}
+
+// fits says whether the place's pool can give a job n devices.
+func (p GPUPlace) fits(n GPUCount) bool {
+	if p.Kind.Blocks() {
+		return IsBlock(p.Pool, n)
+	}
+	return n.n <= p.Pool.n
+}
+
+// allowed is how a refusal says the counts the place's pool lets a job ask for.
+func (p GPUPlace) allowed() string {
+	if !p.Kind.Blocks() {
+		return AllowedGPUCounts(p.Pool)
+	}
+	var counts []string
+	for n := uint8(1); n < p.Pool.n; n *= 2 {
+		counts = append(counts, strconv.Itoa(int(n)))
+	}
+	return strings.Join(append(counts, strconv.Itoa(p.Pool.Int())), ", ")
 }
 
 // GPUAsk is a submission's GPU count and what it is checked against.
@@ -293,7 +357,7 @@ func CheckGPUAsk(in GPUAsk) error {
 	sizes := func() string {
 		parts := make([]string, len(pools))
 		for i, p := range pools {
-			parts[i] = fmt.Sprintf("%s has %d: %s", p.Name, p.Pool.Int(), AllowedGPUCounts(p.Pool))
+			parts[i] = fmt.Sprintf("%s has %d: %s", p.Name, p.Pool.Int(), p.allowed())
 		}
 		return strings.Join(parts, "; ")
 	}
@@ -316,8 +380,8 @@ func CheckGPUAsk(in GPUAsk) error {
 			names[i] = p.Name
 		}
 		return failf(FailureInvalidInput, "--gpus: no place this job may run on (%s) has a GPU pool: declare resources.gpu.count of its placement in the operator config, or leave --gpus out", strings.Join(names, ", "))
-	case !slices.ContainsFunc(pools, func(p GPUPlace) bool { return in.Asked.n <= p.Pool.n }):
-		return failf(FailureInvalidInput, "--gpus %d: no placement this job may run on has %d GPUs (%s)", in.Asked.Int(), in.Asked.Int(), sizes())
+	case !slices.ContainsFunc(pools, func(p GPUPlace) bool { return p.fits(in.Asked) }):
+		return failf(FailureInvalidInput, "--gpus %d: no placement this job may run on gives %d GPUs (%s)", in.Asked.Int(), in.Asked.Int(), sizes())
 	}
 	return nil
 }

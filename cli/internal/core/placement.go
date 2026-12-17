@@ -24,23 +24,32 @@ const (
 	// ResourceNeuron is AWS Neuron devices (Trainium) passed into the container, shared by
 	// NeuronCore.
 	ResourceNeuron ResourceKind = "neuron"
+	// ResourceTPU is Google Cloud TPU chips passed into the container, shared by chip in aligned
+	// blocks.
+	ResourceTPU ResourceKind = "tpu"
 )
 
 // ResourceKinds returns every resource kind, in the order the contract numbers them.
 func ResourceKinds() []ResourceKind {
-	return []ResourceKind{ResourceGPU, ResourceKubernetes, ResourceMounts, ResourceROCm, ResourceNeuron}
+	return []ResourceKind{ResourceGPU, ResourceKubernetes, ResourceMounts, ResourceROCm, ResourceNeuron, ResourceTPU}
 }
 
 // Contiguous says a pool of the kind gives a job only a contiguous range of its devices: the Neuron
 // runtime refuses a NEURON_RT_VISIBLE_CORES that is not one ("Logical Neuron cores are not
 // contiguous"), so a group of NeuronCores with a gap would fail in the job. The pool's devices are
-// chosen by TakeFor, which keeps to it.
-func (k ResourceKind) Contiguous() bool { return k == ResourceNeuron }
+// chosen by TakeFor, which keeps to it. A kind whose groups are blocks (Blocks) is contiguous too.
+func (k ResourceKind) Contiguous() bool { return k == ResourceNeuron || k.Blocks() }
+
+// Blocks says a pool of the kind gives a job only an aligned block of its devices: a power of two of
+// them that starts at a multiple of its own size, or the whole pool. libtpu runs a process on part
+// of a TPU host only when its chips are such a block (TPU_CHIPS_PER_PROCESS_BOUNDS names a rectangle
+// of the host's chips), so a group of TPU chips of any other shape would fail in the job.
+func (k ResourceKind) Blocks() bool { return k == ResourceTPU }
 
 // DeviceKinds are the resource kinds whose devices a pool hands out by number, which a job of a
-// task that needs one asks for by count (--gpus): NVIDIA and AMD GPUs, and NeuronCores.
+// task that needs one asks for by count (--gpus): NVIDIA and AMD GPUs, NeuronCores, and TPU chips.
 func DeviceKinds() []ResourceKind {
-	return []ResourceKind{ResourceGPU, ResourceROCm, ResourceNeuron}
+	return []ResourceKind{ResourceGPU, ResourceROCm, ResourceNeuron, ResourceTPU}
 }
 
 // ParseResourceKind reads a resource kind by its name, and fails with FailureInvalidInput naming

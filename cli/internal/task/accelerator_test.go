@@ -50,6 +50,10 @@ func legalPair(vendor cliv1.AcceleratorVendor, model cliv1.AcceleratorModel) boo
 		cliv1.AcceleratorModel_ACCELERATOR_MODEL_A100:          cliv1.AcceleratorVendor_ACCELERATOR_VENDOR_NVIDIA,
 		cliv1.AcceleratorModel_ACCELERATOR_MODEL_TRAINIUM2:     cliv1.AcceleratorVendor_ACCELERATOR_VENDOR_AWS,
 		cliv1.AcceleratorModel_ACCELERATOR_MODEL_APPLE_SILICON: cliv1.AcceleratorVendor_ACCELERATOR_VENDOR_APPLE,
+		cliv1.AcceleratorModel_ACCELERATOR_MODEL_TPU_V5E:       cliv1.AcceleratorVendor_ACCELERATOR_VENDOR_GOOGLE,
+		cliv1.AcceleratorModel_ACCELERATOR_MODEL_TPU_V5P:       cliv1.AcceleratorVendor_ACCELERATOR_VENDOR_GOOGLE,
+		cliv1.AcceleratorModel_ACCELERATOR_MODEL_TPU_V6E:       cliv1.AcceleratorVendor_ACCELERATOR_VENDOR_GOOGLE,
+		cliv1.AcceleratorModel_ACCELERATOR_MODEL_TPU_7X:        cliv1.AcceleratorVendor_ACCELERATOR_VENDOR_GOOGLE,
 	}
 	if model == cliv1.AcceleratorModel_ACCELERATOR_MODEL_OTHER {
 		return true

@@ -28,12 +28,13 @@ const (
 	BackendROCm     BackendKind = "rocm"
 	BackendMetal    BackendKind = "metal"
 	BackendTrainium BackendKind = "trainium"
+	BackendTPU      BackendKind = "tpu"
 )
 
-// Known reports whether the kind is one of the five backends.
+// Known reports whether the kind is one of the six backends.
 func (b BackendKind) Known() bool {
 	switch b {
-	case BackendCPU, BackendCUDA, BackendROCm, BackendMetal, BackendTrainium:
+	case BackendCPU, BackendCUDA, BackendROCm, BackendMetal, BackendTrainium, BackendTPU:
 		return true
 	}
 	return false

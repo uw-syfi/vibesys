@@ -46,6 +46,7 @@ var (
 		core.VendorAWS:    cliv1.AcceleratorVendor_ACCELERATOR_VENDOR_AWS,
 		core.VendorApple:  cliv1.AcceleratorVendor_ACCELERATOR_VENDOR_APPLE,
 		core.VendorCPU:    cliv1.AcceleratorVendor_ACCELERATOR_VENDOR_CPU,
+		core.VendorGoogle: cliv1.AcceleratorVendor_ACCELERATOR_VENDOR_GOOGLE,
 	})
 	accelerators = newEnum(map[core.AcceleratorModel]cliv1.AcceleratorModel{
 		"":                     cliv1.AcceleratorModel_ACCELERATOR_MODEL_UNSPECIFIED,
@@ -60,6 +61,10 @@ var (
 		core.ModelA100:         cliv1.AcceleratorModel_ACCELERATOR_MODEL_A100,
 		core.ModelTrainium2:    cliv1.AcceleratorModel_ACCELERATOR_MODEL_TRAINIUM2,
 		core.ModelAppleSilicon: cliv1.AcceleratorModel_ACCELERATOR_MODEL_APPLE_SILICON,
+		core.ModelTPUv5e:       cliv1.AcceleratorModel_ACCELERATOR_MODEL_TPU_V5E,
+		core.ModelTPUv5p:       cliv1.AcceleratorModel_ACCELERATOR_MODEL_TPU_V5P,
+		core.ModelTPUv6e:       cliv1.AcceleratorModel_ACCELERATOR_MODEL_TPU_V6E,
+		core.ModelTPU7x:        cliv1.AcceleratorModel_ACCELERATOR_MODEL_TPU_7X,
 		core.ModelOther:        cliv1.AcceleratorModel_ACCELERATOR_MODEL_OTHER,
 	})
 	cardDirections = newEnum(map[core.Direction]cliv1.TaskObjectiveDirection{

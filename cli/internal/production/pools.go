@@ -12,6 +12,7 @@ import (
 	"github.com/uw-syfi/vibesys/cli/internal/backend/amd"
 	neuronfacts "github.com/uw-syfi/vibesys/cli/internal/backend/neuron"
 	"github.com/uw-syfi/vibesys/cli/internal/backend/nvidia"
+	tpufacts "github.com/uw-syfi/vibesys/cli/internal/backend/tpu"
 	"github.com/uw-syfi/vibesys/cli/internal/core"
 	"github.com/uw-syfi/vibesys/cli/internal/operator"
 	"github.com/uw-syfi/vibesys/cli/internal/remote"
@@ -19,6 +20,7 @@ import (
 	"github.com/uw-syfi/vibesys/cli/internal/resource/gpu"
 	"github.com/uw-syfi/vibesys/cli/internal/resource/neuron"
 	"github.com/uw-syfi/vibesys/cli/internal/resource/rocm"
+	"github.com/uw-syfi/vibesys/cli/internal/resource/tpu"
 	"github.com/uw-syfi/vibesys/cli/internal/schedule"
 )
 
@@ -68,6 +70,9 @@ func pooledOf(name string, pl *cliv1.Placement) (*pooled, error) {
 	case core.VendorAWS:
 		p.kind = core.ResourceNeuron
 		p.devices, err = neuron.NewDevices(neuron.DevicesConfig{Machine: machine, Size: pool.Size, CoresPerDevice: int(pl.GetResources().GetNeuron().GetCoresPerDevice())})
+	case core.VendorGoogle:
+		p.kind = core.ResourceTPU
+		p.devices, err = tpu.NewDevices(tpu.DevicesConfig{Machine: machine, Size: pool.Size, VFIO: pl.GetResources().GetTpu().GetDevices() == tpufacts.DevicesVFIO})
 	default:
 		return nil, fmt.Errorf("%s: no GPUs of the vendor %q are given by number", pool.Key, pool.Vendor)
 	}
@@ -126,6 +131,8 @@ type countOf struct {
 	// perDevice, when set, is the fact of how many of the pool's units each device has, which
 	// must be the declared one.
 	perDevice string
+	// layout, when set, is the fact of how the devices appear, which must be the declared one.
+	layout string
 }
 
 // machineCounts are the readers of the device count of a machine each vendor's facts come from.
@@ -137,6 +144,8 @@ func machineCounts(vendor core.AcceleratorVendor, shell remote.Shell, clk Clocks
 		return countOf{facts: &amd.GPUs{Shell: shell, Timers: clk}, fact: amd.FactCount, unit: "GPUs"}, true
 	case core.VendorAWS:
 		return countOf{facts: &neuronfacts.Devices{Shell: shell, Timers: clk}, fact: neuronfacts.FactCores, unit: "NeuronCores", perDevice: neuronfacts.FactCoresPerDevice}, true
+	case core.VendorGoogle:
+		return countOf{facts: &tpufacts.Chips{Shell: shell, Timers: clk}, fact: tpufacts.FactChips, unit: "TPU chips", layout: tpufacts.FactDevices}, true
 	}
 	return countOf{}, false
 }
@@ -144,10 +153,11 @@ func machineCounts(vendor core.AcceleratorVendor, shell remote.Shell, clk Clocks
 // checkPool refuses a pool whose declared size is not the number of devices its machine has: it
 // hands out numbers that name no device, or leaves devices that no job is given while a measure
 // believes it holds the machine whole. For a pool of NeuronCores it also refuses a cores_per_device
-// that is not the machine's, which would give a job the wrong /dev/neuron* devices. The refusal
-// names the key of the file. A machine that cannot be read says nothing: the check is made again
-// when it can.
-func checkPool(ctx context.Context, p *pooled, count countOf, perDevice uint32) error {
+// that is not the machine's, which would give a job the wrong /dev/neuron* devices, and for a pool
+// of TPU chips a devices layout that is not the machine's, which would pass devices it does not
+// have. The refusal names the key of the file. A machine that cannot be read says nothing: the
+// check is made again when it can.
+func checkPool(ctx context.Context, p *pooled, count countOf, perDevice uint32, layout string) error {
 	facts, err := count.facts.ProbeFacts(ctx)
 	if err != nil {
 		return nil
@@ -158,6 +168,10 @@ func checkPool(ctx context.Context, p *pooled, count countOf, perDevice uint32) 
 	}
 	if err := core.CheckPoolCount(p.pool.Key, p.pool.Size, p.machine, n, count.unit); err != nil {
 		return err
+	}
+	if count.layout != "" && facts[count.layout] != "" && facts[count.layout] != layout {
+		return &core.Failure{Kind: core.FailureInvalidInput, Message: fmt.Sprintf(
+			"%s = %q, and the %s of %s are %q devices", strings.TrimSuffix(p.pool.Key, ".count")+".devices", layout, count.unit, p.machine, facts[count.layout])}
 	}
 	if count.perDevice == "" {
 		return nil
@@ -188,7 +202,8 @@ func (p Process) checkPools(ctx context.Context, op *cliv1.OperatorConfig, clk C
 		if !ok {
 			continue
 		}
-		if err := checkPool(ctx, pool, count, op.GetPlacements()[name].GetResources().GetNeuron().GetCoresPerDevice()); err != nil {
+		r := op.GetPlacements()[name].GetResources()
+		if err := checkPool(ctx, pool, count, r.GetNeuron().GetCoresPerDevice(), r.GetTpu().GetDevices()); err != nil {
 			return fmt.Errorf("the operator config %s: %w", operator.Path(p.Getenv, p.Home), err)
 		}
 	}

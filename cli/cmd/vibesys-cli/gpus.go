@@ -51,11 +51,11 @@ func describeGrant(g *cliv1.GpuGrant) string {
 	return fmt.Sprintf("devices %s (chosen by %s)", deviceList(g.GetDevices()), who)
 }
 
-// needsGPUs says whether the job's task needs the devices of a placement's pool: GPUs, or
-// NeuronCores.
+// needsGPUs says whether the job's task needs the devices of a placement's pool: GPUs,
+// NeuronCores, or TPU chips.
 func needsGPUs(needs []cliv1.ResourceKind) bool {
 	return slices.Contains(needs, cliv1.ResourceKind_RESOURCE_KIND_GPU) || slices.Contains(needs, cliv1.ResourceKind_RESOURCE_KIND_ROCM) ||
-		slices.Contains(needs, cliv1.ResourceKind_RESOURCE_KIND_NEURON)
+		slices.Contains(needs, cliv1.ResourceKind_RESOURCE_KIND_NEURON) || slices.Contains(needs, cliv1.ResourceKind_RESOURCE_KIND_TPU)
 }
 
 // describeJobGPUs says what a job asked of the GPUs and was given, or nothing for a job that has

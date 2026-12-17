@@ -22,6 +22,7 @@ var wireVendors = map[core.AcceleratorVendor]cliv1.AcceleratorVendor{
 	core.VendorAWS:    cliv1.AcceleratorVendor_ACCELERATOR_VENDOR_AWS,
 	core.VendorApple:  cliv1.AcceleratorVendor_ACCELERATOR_VENDOR_APPLE,
 	core.VendorCPU:    cliv1.AcceleratorVendor_ACCELERATOR_VENDOR_CPU,
+	core.VendorGoogle: cliv1.AcceleratorVendor_ACCELERATOR_VENDOR_GOOGLE,
 }
 
 var wireModels = map[core.AcceleratorModel]cliv1.AcceleratorModel{
@@ -38,6 +39,10 @@ var wireModels = map[core.AcceleratorModel]cliv1.AcceleratorModel{
 	core.ModelMI325X:       cliv1.AcceleratorModel_ACCELERATOR_MODEL_MI325X,
 	core.ModelTrainium2:    cliv1.AcceleratorModel_ACCELERATOR_MODEL_TRAINIUM2,
 	core.ModelAppleSilicon: cliv1.AcceleratorModel_ACCELERATOR_MODEL_APPLE_SILICON,
+	core.ModelTPUv5e:       cliv1.AcceleratorModel_ACCELERATOR_MODEL_TPU_V5E,
+	core.ModelTPUv5p:       cliv1.AcceleratorModel_ACCELERATOR_MODEL_TPU_V5P,
+	core.ModelTPUv6e:       cliv1.AcceleratorModel_ACCELERATOR_MODEL_TPU_V6E,
+	core.ModelTPU7x:        cliv1.AcceleratorModel_ACCELERATOR_MODEL_TPU_7X,
 }
 
 // WireAccelerator is the contract's vendor and model of a domain vendor and model, the one mapping

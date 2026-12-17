@@ -202,7 +202,8 @@ const DefaultPolicy = "fifo"
 
 // Pool is a placement's pool of GPUs, as its file declares it: the vendor's table with a count.
 // The zero value, with no Size, is a placement without a pool, whose GPUs (if it gives any) every
-// job gets whole. A [resources.neuron] table is always a pool, of NeuronCores, of the vendor AWS.
+// job gets whole. A [resources.neuron] table is always a pool, of NeuronCores, of the vendor AWS,
+// and a [resources.tpu] table one of TPU chips, of the vendor Google.
 type Pool struct {
 	Vendor core.AcceleratorVendor
 	// Size is the table's count: the GPUs 0 to Size-1 of the machine, or of each node of a cluster.
@@ -224,6 +225,14 @@ func PoolOf(name string, p *cliv1.Placement) (Pool, error) {
 			return Pool{}, err
 		}
 		return Pool{Vendor: core.VendorAWS, Size: size, Key: key}, nil
+	}
+	if n := p.GetResources().GetTpu(); n != nil {
+		key := "placements." + name + ".resources.tpu.count"
+		size, err := core.ParseGPUCount(n.GetCount(), key)
+		if err != nil {
+			return Pool{}, err
+		}
+		return Pool{Vendor: core.VendorGoogle, Size: size, Key: key}, nil
 	}
 	table, vendor, kind := p.GetResources().GetGpu(), core.VendorNVIDIA, "gpu"
 	if table == nil {
@@ -303,14 +312,15 @@ type gpuTable struct {
 	gresType string
 }
 
-// gpuTablesOf are the placement's device tables of every vendor, in a fixed order. A neuron table
-// is always a pool.
+// gpuTablesOf are the placement's device tables of every vendor, in a fixed order. A neuron or tpu
+// table is always a pool.
 func gpuTablesOf(p *cliv1.Placement) []gpuTable {
 	r := p.GetResources()
 	return []gpuTable{
 		{core.VendorNVIDIA, r.GetGpu() != nil, r.GetGpu() != nil && r.GetGpu().Count != nil, r.GetGpu().GetGresType()},
 		{core.VendorAMD, r.GetRocm() != nil, r.GetRocm() != nil && r.GetRocm().Count != nil, r.GetRocm().GetGresType()},
 		{core.VendorAWS, r.GetNeuron() != nil, r.GetNeuron() != nil, ""},
+		{core.VendorGoogle, r.GetTpu() != nil, r.GetTpu() != nil, ""},
 	}
 }
 
@@ -321,6 +331,8 @@ func tableName(v core.AcceleratorVendor) string {
 		return "rocm"
 	case core.VendorAWS:
 		return "neuron"
+	case core.VendorGoogle:
+		return "tpu"
 	}
 	return "gpu"
 }
@@ -407,7 +419,7 @@ func sections(p *cliv1.Placement, n sectionNames, pool Pool) error {
 // runtime on AMD GPUs, a GRES type off a cluster, and a cluster's GPUs without a count, which its
 // allocations ask for.
 func gpuTables(p *cliv1.Placement, n sectionNames, pool Pool) error {
-	gpu, rocm, neuron := p.GetResources().GetGpu(), p.GetResources().GetRocm(), p.GetResources().GetNeuron()
+	gpu, rocm, neuron, tpu := p.GetResources().GetGpu(), p.GetResources().GetRocm(), p.GetResources().GetNeuron(), p.GetResources().GetTpu()
 	cluster := p.GetKind() == cliv1.PlacementKind_PLACEMENT_KIND_SLURM || p.GetKind() == cliv1.PlacementKind_PLACEMENT_KIND_APPTAINER
 	switch {
 	case gpu != nil && rocm != nil:
@@ -417,6 +429,11 @@ func gpuTables(p *cliv1.Placement, n sectionNames, pool Pool) error {
 	case neuron != nil && cluster:
 		// A cluster's allocations ask Slurm for GPUs, and no Neuron device is passed under Apptainer.
 		return invalid("%s.neuron: %s %q gives no Neuron devices; only \"local\" and \"ssh\" placements do", n.resources, n.kind, kindName(p.GetKind()))
+	case tpu != nil && (gpu != nil || rocm != nil || neuron != nil):
+		return invalid("%s.tpu: another device table of [%s] is set too; a placement gives the devices of one vendor", n.resources, n.resources)
+	case tpu != nil && cluster:
+		// A cluster's allocations ask Slurm for GPUs, and no TPU chip is passed under Apptainer.
+		return invalid("%s.tpu: %s %q gives no TPU chips; only \"local\" and \"ssh\" placements do", n.resources, n.kind, kindName(p.GetKind()))
 	case neuron != nil && neuron.GetCount()%neuron.GetCoresPerDevice() != 0:
 		return invalid("%s.neuron.count = %d is not a whole number of devices of cores_per_device = %d", n.resources, neuron.GetCount(), neuron.GetCoresPerDevice())
 	case rocm.GetRuntime() != "":

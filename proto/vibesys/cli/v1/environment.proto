@@ -21,6 +21,7 @@ enum BackendKind {
   BACKEND_KIND_ROCM = 3;
   BACKEND_KIND_METAL = 4;
   BACKEND_KIND_TRAINIUM = 5;
+  BACKEND_KIND_TPU = 6;
 }
 
 // AcceleratorVendor is who makes an accelerator. It is closed: a new vendor is a contract change, like
@@ -34,6 +35,7 @@ enum AcceleratorVendor {
   ACCELERATOR_VENDOR_APPLE = 4;
   // No accelerator: the task and the place need only a processor.
   ACCELERATOR_VENDOR_CPU = 5;
+  ACCELERATOR_VENDOR_GOOGLE = 6;
 }
 
 // AcceleratorModel is which device of a vendor. It is closed. OTHER is a device with no entry yet: it
@@ -51,6 +53,10 @@ enum AcceleratorModel {
   ACCELERATOR_MODEL_TRAINIUM2 = 9;
   ACCELERATOR_MODEL_APPLE_SILICON = 10;
   ACCELERATOR_MODEL_MI250 = 11;
+  ACCELERATOR_MODEL_TPU_V5E = 12;
+  ACCELERATOR_MODEL_TPU_V5P = 13;
+  ACCELERATOR_MODEL_TPU_V6E = 14;
+  ACCELERATOR_MODEL_TPU_7X = 15;
   ACCELERATOR_MODEL_OTHER = 99;
 }
 
@@ -65,7 +71,7 @@ message AcceleratorNeed {
   option (buf.validate.message).cel = {
     id: "accelerator_need.model_of_vendor"
     message: "the model is not a device of the vendor (a CPU need names no model)"
-    expression: "this.model == 0 ? true : this.model == 99 ? this.vendor != 5 : this.model in [1, 2, 3, 4, 11] ? this.vendor == 2 : this.model in [5, 6, 7, 8] ? this.vendor == 1 : this.model == 9 ? this.vendor == 3 : this.model == 10 ? this.vendor == 4 : false"
+    expression: "this.model == 0 ? true : this.model == 99 ? this.vendor != 5 : this.model in [1, 2, 3, 4, 11] ? this.vendor == 2 : this.model in [5, 6, 7, 8] ? this.vendor == 1 : this.model == 9 ? this.vendor == 3 : this.model == 10 ? this.vendor == 4 : this.model in [12, 13, 14, 15] ? this.vendor == 6 : false"
   };
 
   AcceleratorVendor vendor = 1 [(buf.validate.field).enum = {
@@ -85,7 +91,7 @@ message AcceleratorOffer {
   option (buf.validate.message).cel = {
     id: "accelerator_offer.model_of_vendor"
     message: "the model is not a device of the vendor, or is missing"
-    expression: "this.model != 0 && (this.model == 0 ? true : this.model == 99 ? this.vendor != 5 : this.model in [1, 2, 3, 4, 11] ? this.vendor == 2 : this.model in [5, 6, 7, 8] ? this.vendor == 1 : this.model == 9 ? this.vendor == 3 : this.model == 10 ? this.vendor == 4 : false)"
+    expression: "this.model != 0 && (this.model == 0 ? true : this.model == 99 ? this.vendor != 5 : this.model in [1, 2, 3, 4, 11] ? this.vendor == 2 : this.model in [5, 6, 7, 8] ? this.vendor == 1 : this.model == 9 ? this.vendor == 3 : this.model == 10 ? this.vendor == 4 : this.model in [12, 13, 14, 15] ? this.vendor == 6 : false)"
   };
 
   AcceleratorVendor vendor = 1 [(buf.validate.field).enum = {
@@ -118,6 +124,9 @@ enum ResourceKind {
   // AWS Neuron devices (Trainium, Inferentia) passed into the container as /dev/neuron* devices,
   // shared by NeuronCore.
   RESOURCE_KIND_NEURON = 5;
+  // Google Cloud TPU chips passed into the container as /dev/accel* or /dev/vfio/* devices, shared
+  // by chip in aligned blocks libtpu can address.
+  RESOURCE_KIND_TPU = 6;
 }
 
 // EnvironmentFingerprint identifies the environment a result was taken in. Two results are

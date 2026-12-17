@@ -73,6 +73,19 @@ func runArgs(spec docker.ContainerSpec) []string {
 		for n := range strings.SplitSeq(g.Neuron, ",") {
 			args = append(args, "--device", "/dev/neuron"+n)
 		}
+	case g.TPU != "":
+		// The job's chips; libtpu is the image's own, and its variables, in Env, say which chips of
+		// the host's are the container's. A VFIO group is opened through the VFIO container device.
+		for n := range strings.SplitSeq(g.TPU, ",") {
+			if g.TPUVFIO {
+				args = append(args, "--device", "/dev/vfio/"+n)
+			} else {
+				args = append(args, "--device", "/dev/accel"+n)
+			}
+		}
+		if g.TPUVFIO {
+			args = append(args, "--device", "/dev/vfio/vfio")
+		}
 	case g.Devices == "" && g.NVIDIA == "":
 	case g.Runtime != "":
 		// The runtime reads the devices from a variable the GPU resource sets in Env.

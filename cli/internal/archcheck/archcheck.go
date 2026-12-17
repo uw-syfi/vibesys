@@ -60,6 +60,7 @@ var rules = map[string][]string{
 	"internal/backend/nvidia":      {"internal/clock", "internal/core", "internal/remote"},
 	"internal/backend/amd":         {"internal/clock", "internal/core", "internal/remote"},
 	"internal/backend/neuron":      {"internal/clock", "internal/core", "internal/remote"},
+	"internal/backend/tpu":         {"internal/clock", "internal/core", "internal/remote"},
 	// Reaching a machine to run programs on: this one, or another over ssh and rsync.
 	"internal/remote": {"internal/backend/cpu", "internal/clock", "internal/core"},
 	// The operator's settings of the machine, which never come from a task: the outer structure of
@@ -78,6 +79,7 @@ var rules = map[string][]string{
 	"internal/resource/gpu":          {"internal/core", "internal/resource"},
 	"internal/resource/rocm":         {"internal/core", "internal/resource"},
 	"internal/resource/neuron":       {"internal/core", "internal/resource"},
+	"internal/resource/tpu":          {"internal/core", "internal/resource"},
 	"internal/resource/mounts":       {"envcodec", "gen/", "internal/core", "internal/resource"},
 	"internal/resource/kubernetes":   {"envcodec", "gen/", "internal/clock", "internal/core", "internal/remote", "internal/resource"},
 	// The pure rules of standing allocations: the state, Step and the fit. No I/O.
@@ -208,7 +210,7 @@ var rules = map[string][]string{
 		"internal/schedule/policy/fifo", "gen/", "internal/resource", "internal/resource/gpu",
 		"internal/resource/kubernetes", "internal/resource/mounts", "internal/lease", "internal/lease/hostlease", "internal/lease/kubelease",
 		"internal/lease/locallease", "internal/neighbors",
-		"internal/backend/amd", "internal/resource/rocm", "internal/backend/neuron", "internal/resource/neuron", "internal/environment/apptainer", "internal/environment/apptainer/clustercli",
+		"internal/backend/amd", "internal/resource/rocm", "internal/backend/neuron", "internal/resource/neuron", "internal/backend/tpu", "internal/resource/tpu", "internal/environment/apptainer", "internal/environment/apptainer/clustercli",
 		"internal/environment/apptainer/localsif", "internal/wire",
 	},
 
@@ -262,6 +264,7 @@ var testRules = map[string][]string{
 	"internal/resource/gpu":               {"internal/resource/resourcetest", "internal/resource/devicestest"},
 	"internal/resource/rocm":              {"internal/resource/resourcetest", "internal/resource/devicestest"},
 	"internal/resource/neuron":            {"internal/resource/resourcetest", "internal/resource/devicestest"},
+	"internal/resource/tpu":               {"internal/resource/resourcetest", "internal/resource/devicestest"},
 	"internal/environment/apptainer": {
 		"internal/backend/amd", "internal/environment/allocatortest", "internal/environment/apptainer/clusterfake",
 		"internal/environment/docker/dockerfake", "internal/environment/docker/dockertest", "internal/environment/envtest",

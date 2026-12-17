@@ -18,6 +18,7 @@ const (
 	VendorAWS
 	VendorApple
 	VendorCPU
+	VendorGoogle
 )
 
 // AcceleratorModel is a device model the CLI names. The empty value is any model of a vendor (the
@@ -39,6 +40,10 @@ const (
 	ModelMI325X       AcceleratorModel = "mi325x"
 	ModelTrainium2    AcceleratorModel = "trainium2"
 	ModelAppleSilicon AcceleratorModel = "apple_silicon"
+	ModelTPUv5e       AcceleratorModel = "tpu_v5e"
+	ModelTPUv5p       AcceleratorModel = "tpu_v5p"
+	ModelTPUv6e       AcceleratorModel = "tpu_v6e"
+	ModelTPU7x        AcceleratorModel = "tpu_7x"
 )
 
 // Accelerator is what a placement gives: Count devices of one model.
@@ -89,6 +94,13 @@ var accelerators = []AcceleratorIdentity{
 	// The neuron driver names the device "Trainium2" (info/architecture/device_name).
 	{VendorAWS, ModelTrainium2, "AWS Trainium2", []string{"trainium2"}},
 	{VendorApple, ModelAppleSilicon, "Apple Silicon", nil},
+	// A Cloud TPU VM names its slice by accelerator type in its metadata: "v5litepod-8" (v5e),
+	// "v5p-8", "v6e-8", "tpu7x-8".
+	{VendorGoogle, "", "Google TPU", nil},
+	{VendorGoogle, ModelTPUv5e, "Google TPU v5e", []string{"v5e", "v5litepod"}},
+	{VendorGoogle, ModelTPUv5p, "Google TPU v5p", []string{"v5p"}},
+	{VendorGoogle, ModelTPUv6e, "Google TPU v6e", []string{"v6e"}},
+	{VendorGoogle, ModelTPU7x, "Google TPU 7x", []string{"tpu7x", "v7x"}},
 }
 
 // Accelerators returns the registry's rows, in a fixed order.

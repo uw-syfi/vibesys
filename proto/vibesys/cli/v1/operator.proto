@@ -217,6 +217,27 @@ message Resources {
   // The machine's AWS Neuron devices (Trainium), for tasks of the trainium backend: the
   // /dev/neuron* devices of a job's NeuronCores under docker, and NEURON_RT_VISIBLE_CORES.
   NeuronPool neuron = 5;
+  // The machine's Google Cloud TPU chips, for tasks of the tpu backend: the device nodes of a job's
+  // chips under docker, and the libtpu variables that confine it to them.
+  TpuPool tpu = 6;
+}
+
+// TpuPool is the machine's Google Cloud TPU chips, shared by chip. The chips 0 to count-1 of the
+// machine are a pool, which jobs share, each one given an aligned block of its own of 1, 2, 4 or
+// more chips (a power of two), or every chip: libtpu runs a process on a sub-slice only when its
+// chips form such a block (TPU_CHIPS_PER_PROCESS_BOUNDS).
+message TpuPool {
+  // How many TPU chips the machine has: a TPU host has 1, 2, 4 or 8. It must equal what the
+  // machine reports where the CLI can read it.
+  uint32 count = 1 [(buf.validate.field).uint32 = {
+    in: [1, 2, 4, 8]
+  }];
+  // How the chips appear on the machine: "accel" for /dev/accel<n> (TPU v4, v5e, v5p), "vfio" for
+  // the VFIO groups /dev/vfio/<n> beside /dev/vfio/vfio (TPU v6e and later). It must equal what the
+  // machine reports where the CLI can read it.
+  string devices = 2 [(buf.validate.field).string = {
+    in: ["accel", "vfio"]
+  }];
 }
 
 // NeuronPool is the machine's AWS Neuron devices, shared by logical NeuronCore: the unit

@@ -234,7 +234,7 @@ refuses it naming the variable, where the release took it as it was.
 | Identity of the environment | The image digest, plus the machine: architecture, CPU model and count, and, when GPUs are passed, GPU model, count, driver and the driver's CUDA version. Two results are comparable only when all of these are equal. |
 | Containment | One container per command run (a check, or one benchmark sample). The CLI removes it on every path: exit, timeout, cancel, and the death of the process that started it. A timeout or a cancel first sends SIGTERM to the command's processes and waits for them to end, up to `stop_grace_seconds` (30 by default), so a trusted wrapper can delete what it created outside the container; then the container is removed. |
 | Placement | Where the Docker engine runs: this machine, another machine over ssh, or another machine inside a Slurm allocation. Chosen in the operator config. |
-| GPU access | `docker run --gpus all`, or `--runtime nvidia` with `NVIDIA_VISIBLE_DEVICES`; for a pool, the job's own devices by number, `--gpus '"device=2,3"'` (the quotes are part of the value: docker reads a list as CSV) or the runtime's variable. Never CDI. A placement's GPUs are a pool of `count` devices declared in the operator config, and a job is given a group of them by the vendor's role (`resource.Devices`); AMD GPUs are confined by `ROCR_VISIBLE_DEVICES` alone, and a host process by its variables alone, since neither the ROCm driver's devices nor a host process can be hidden by number. Neuron devices (Trainium) are a pool of logical NeuronCores: a container gets the `/dev/neuron*` devices of its contiguous range of cores by `--device`, and `NEURON_RT_VISIBLE_CORES` names the range. |
+| GPU access | `docker run --gpus all`, or `--runtime nvidia` with `NVIDIA_VISIBLE_DEVICES`; for a pool, the job's own devices by number, `--gpus '"device=2,3"'` (the quotes are part of the value: docker reads a list as CSV) or the runtime's variable. Never CDI. A placement's GPUs are a pool of `count` devices declared in the operator config, and a job is given a group of them by the vendor's role (`resource.Devices`); AMD GPUs are confined by `ROCR_VISIBLE_DEVICES` alone, and a host process by its variables alone, since neither the ROCm driver's devices nor a host process can be hidden by number. Neuron devices (Trainium) are a pool of logical NeuronCores: a container gets the `/dev/neuron*` devices of its contiguous range of cores by `--device`, and `NEURON_RT_VISIBLE_CORES` names the range. TPU chips are a pool of aligned blocks: a container gets its chips' `/dev/accel*` devices, or every `/dev/vfio/*` group on a VFIO host, and libtpu's variables (`TPU_VISIBLE_CHIPS`, `TPU_CHIPS_PER_PROCESS_BOUNDS`) name its block. |
 | Build cache | A directory per task image on the engine's machine, mounted at `/vibesys/cache` and kept across commits and jobs. |
 | Artifacts | A directory per command run, mounted at `/vibesys/artifacts`, kept with the job afterwards. |
 | Machine-local inputs | Read-only directories the operator names, mounted at `/vibesys/mounts/<name>`. |
@@ -589,6 +589,37 @@ when more physical cores are held than the cores the job was not given are made
 of. sysfs does not say which physical cores back which logical core, so the
 check counts rather than maps: exact for a whole device, as a measure holds, and
 sound but weaker for part of one.
+
+Google Cloud TPU chips are the `tpu` resource, which a task of the `tpu`
+backend needs. Its pool counts chips, and libtpu runs a process on part of a
+host only when its chips are a rectangle of the host that
+`TPU_CHIPS_PER_PROCESS_BOUNDS` can name. So the pool gives each job an aligned
+block (`core.ResourceKind.Blocks`, `core.TakeBlock`): 1, 2 or 4 chips starting
+at a multiple of their count, or the whole host. A `--gpus` count that no
+placement's pool can give as a block (3 of 8 chips) is refused before the job
+is queued, since it would wait forever. A host has 1, 2, 4 or 8 chips, so
+`count` is one of those. A job is told its block by `TPU_VISIBLE_CHIPS`, its
+shape by `TPU_CHIPS_PER_PROCESS_BOUNDS` and `TPU_PROCESS_BOUNDS=1,1,1`, and a
+mesh controller port of its own (`TPU_MESH_CONTROLLER_PORT`, 8476 plus its
+first chip), so that two jobs on one host do not bind one port.
+
+How a container gets the chips depends on `devices` in the operator config,
+which the daemon checks against the machine:
+
+- `accel` (TPU v4, v5e, v5p): a container gets only its own chips'
+  `/dev/accel<n>` devices, numbered as libtpu numbers the chips.
+- `vfio` (TPU v6e and later): the chips are VFIO groups, `/dev/vfio/<n>`, and
+  the IOMMU numbers them in an order of its own. On a v6e-8 the chip at the
+  lowest PCI address is group 3, not 0. So a container gets every group and
+  `/dev/vfio/vfio`, and the libtpu variables alone confine it, as they confine
+  a host process.
+
+libtpu holds every chip it opens until it exits, so a held chip cannot be
+opened again. Before a job's commands run, a POSIX shell check opens each of
+its chips' devices and closes them at once. It finds a VFIO chip's group from
+sysfs: the chip-th Google PCI processing accelerator (class `0x12`) by address,
+and its `iommu_group`. When a device cannot be opened, the check fails the job,
+naming the device and the processes in `/proc` that hold it.
 
 ### Apptainer: a multi-node cluster without Docker
 

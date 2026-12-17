@@ -898,6 +898,7 @@ below.
 | `[placements.<name>.allocations] fit_margin`, `run_idle_end` | Optional: the time a job's fit keeps free before its allocation ends (`"2m"` by default), and how long a run holding allocations of the placement may make no call before it is taken to have ended, as `alloc end-run` ends it (`"2h"` by default, at least `"1m"`). |
 | `[placements.<name>.resources.gpu] count`, `gres_type`, `runtime` | The machine's NVIDIA GPUs. `count` (1 to 64) is how many the machine has (for a cluster, each node): set, the GPUs `0` to `count - 1` are a pool that jobs share, each job given GPUs of its own, and it must equal the number of GPUs the machine reports where the CLI reads it (`nvidia-smi -L \| wc -l`). An empty table, with no `count`, gives every job all of the machine's GPUs. `slurm` placements need `count`, since their allocations ask for GPUs by count. `gres_type`, for `slurm` only, is the GPU type of the cluster's GRES (`a100` asks for `gpu:a100:<n>`), for a partition that names or mixes types. With `runtime` (such as `nvidia`) the GPUs are passed by that container runtime and `NVIDIA_VISIBLE_DEVICES` instead of `--gpus`. |
 | `[placements.<name>.resources.rocm] count`, `gres_type` | The machine's AMD GPUs, for tasks of the `rocm` backend, with the same `count` and `gres_type` as `gpu` (`rocm-smi --showid` lists them); `apptainer` placements need `count`. `gres_type` says the cluster has a GPU resource to ask for GPUs in (`--gres=gpu:<gres_type>:<n>`, per job); an `apptainer` placement without it asks for none, since a cluster with no such resource refuses the request: Slurm cannot then keep two allocations off one GPU, so every allocation is a whole node (`--exclusive`) and the CLI names the job's devices inside it in `ROCR_VISIBLE_DEVICES` (as many as the job asked for, the lowest block), which the runtime honours and nothing enforces. An `apptainer` placement gives GPUs only this way; it refuses `gpu` and `kubernetes`. A placement gives the GPUs of one vendor, never both tables. |
+| `[placements.<name>.resources.tpu] count`, `devices` | The machine's Google Cloud TPU chips, for tasks of the `tpu` backend, shared by chip. Both are required: `count` is how many chips the host has (1, 2, 4 or 8), and `devices` is how they appear, either `"accel"` for `/dev/accel<n>` (TPU v4, v5e, v5p) or `"vfio"` for the VFIO groups `/dev/vfio/<n>` (TPU v6e and later). The CLI checks both against the machine's PCI devices at daemon start. The table is always a pool: each job is given an aligned block of its own, of 1, 2 or 4 chips or the whole host, which libtpu can run on (`TPU_VISIBLE_CHIPS`, `TPU_CHIPS_PER_PROCESS_BOUNDS`). A `--gpus` count that is no block (3 of 8) is refused. Only `local` and `ssh` placements give it, and not beside another device table. |
 | `[placements.<name>.resources.neuron] count`, `cores_per_device` | The machine's AWS Neuron devices (Trainium), for tasks of the `trainium` backend, shared by logical NeuronCore, the unit `NEURON_RT_VISIBLE_CORES` names. Both are required: `count` is how many NeuronCores the machine has (`neuron-ls --json-output`: the sum of `nc_count`) and `cores_per_device` how many each device has (`nc_count`), which says the device of each core (core `c` is on `/dev/neuron<c / cores_per_device>`). The CLI checks both against `neuron-ls` at daemon start. The table is always a pool: the cores `0` to `count - 1` are shared by the jobs, each given a contiguous range of its own (see "GPU pools"). Only `local` and `ssh` placements give it, and not beside a `gpu` or `rocm` table. |
 | `[placements.<name>.resources.kubernetes] kubeconfig`, `registry`, `builder`, `network` | An absolute path of the kubeconfig on the engine's machine (required), the registry and image builder addresses the container gets, and its network mode (empty leaves docker's default). |
 | `[placements.<name>.resources.mounts] <name> = "<dir>"` | A directory of the engine's machine every container sees read-only at `/vibesys/mounts/<name>`; for `apptainer`, a directory of the compute nodes, such as one on the shared file system. |
@@ -1010,6 +1011,18 @@ count = 4              # neuron-ls --json-output: the sum of nc_count; max_jobs 
 cores_per_device = 4   # nc_count of each device
 ```
 
+This machine, a Cloud TPU v6e-8 VM (eight chips, as VFIO groups):
+
+```toml
+version = "0.2"
+
+[placements.v6e]
+kind = "local"
+[placements.v6e.resources.tpu]
+count = 8              # 1, 2, 4 or 8; jobs take --gpus 1, 2, 4 or 8 of them
+devices = "vfio"       # "accel" on TPU v4, v5e and v5p
+```
+
 Several placements in one file, with a policy and a Kubernetes cluster on this machine:
 
 ```toml
@@ -1070,7 +1083,7 @@ environment checks that no other process holds its cores (below).
   8` of a pool of 8) and checks nothing again; after a check of fewer it runs its own. To check once
   and measure once, check with the pool's size. A measure on a placement whose pool the CLI does
   not count (a cluster's, see below) links only a pass saved with no count, such as an earlier
-  measure's. `--gpus N` is required of a check or command whose task needs GPUs where a placement declares a pool, and is refused (`INVALID_INPUT`, naming `--gpus` and the placements' sizes, `1 to <count>`) on a measure, for a task that needs no GPU, for a placement with no pool, and for more GPUs than any placement it may run on has; there is no default. A host command in the task's image reads no task, so it is not asked for a count. A job of a task that needs no GPU claims a slot and no device. The pool is
+  measure's. `--gpus N` is required of a check or command whose task needs GPUs where a placement declares a pool, and is refused (`INVALID_INPUT`, naming `--gpus` and the placements' sizes, `1 to <count>`) on a measure, for a task that needs no GPU, for a placement with no pool, and for more GPUs than any placement it may run on has, or a count no placement's pool can give (a pool of TPU chips gives 1, 2 or 4 chips or all of them); there is no default. A host command in the task's image reads no task, so it is not asked for a count. A job of a task that needs no GPU claims a slot and no device. The pool is
   a resource of `count` units that the scheduler counts like any other: a job waits when its
   devices are not free, and waits behind an earlier job that waits for more, so a job of the whole
   pool is not starved by a stream of one-GPU jobs. A job that waits for devices says how many it

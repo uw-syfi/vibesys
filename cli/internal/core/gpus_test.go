@@ -175,18 +175,90 @@ func TestTakeRangeGivesFreeDevicesInARowWhenThereAreAny(t *testing.T) {
 }
 
 // A pool's id names the kind of its devices, and only the NeuronCores' kind gives ranges.
+// TakeBlock gives an aligned block of free devices, the lowest, whenever one is free, and refuses
+// a count that is no block of the pool; every block it gives is one IsBlockOf takes, and TakeFor of
+// a pool of TPU chips is TakeBlock.
+func TestTakeBlockGivesTheLowestFreeAlignedBlock(t *testing.T) {
+	r := newRand(47)
+	for range properties * 5 {
+		size := 1 + r.IntN(core.MaxPoolSize)
+		n := 1 + r.IntN(size)
+		held, busy := heldOf(t, r, size)
+		got, ok := core.TakeBlock(gpuCount(t, size), held, gpuCount(t, n))
+		if via, viaOK := core.TakeFor("tpu:local", gpuCount(t, size), held, gpuCount(t, n)); viaOK != ok || !via.Equal(got) {
+			t.Fatalf("TakeFor of a pool of TPU chips gave %v, TakeBlock %v", via.Devices(), got.Devices())
+		}
+		isBlock := n == size || n&(n-1) == 0
+		if core.IsBlock(gpuCount(t, size), gpuCount(t, n)) != isBlock {
+			t.Fatalf("IsBlock(%d, %d) = %v", size, n, !isBlock)
+		}
+		want := -1
+		if isBlock {
+			for start := 0; start+n <= size && want < 0; start += n {
+				free := true
+				for d := start; d < start+n; d++ {
+					free = free && !busy[core.DeviceIndex(d)]
+				}
+				if free {
+					want = start
+				}
+			}
+		}
+		if ok != (want >= 0) {
+			t.Fatalf("size %d, n %d, held %v: ok = %v, want a block at %d", size, n, busy, ok, want)
+		}
+		if !ok {
+			if got.Len() != 0 {
+				t.Fatalf("a refusal gave %v", got.Devices())
+			}
+			continue
+		}
+		devices := got.Devices()
+		if len(devices) != n || !got.IsRange() || int(devices[0]) != want || !got.IsBlockOf(gpuCount(t, size)) {
+			t.Fatalf("size %d, n %d, held %v: gave %v, want the block at %d", size, n, busy, devices, want)
+		}
+	}
+}
+
+// IsBlockOf takes exactly the ranges that are a power of two long and start at a multiple of their
+// length, and the whole pool.
+func TestABlockIsAnAlignedPowerOfTwoOrThePool(t *testing.T) {
+	for size := 1; size <= 16; size++ {
+		for lo := range size {
+			for hi := lo; hi < size; hi++ {
+				n := hi - lo + 1
+				numbers := make([]uint32, 0, n)
+				for d := lo; d <= hi; d++ {
+					numbers = append(numbers, uint32(d))
+				}
+				g, err := core.ParseDeviceGroup(numbers, gpuCount(t, size), "test")
+				if err != nil {
+					t.Fatal(err)
+				}
+				want := n == size || n&(n-1) == 0 && lo%n == 0
+				if g.IsBlockOf(gpuCount(t, size)) != want {
+					t.Errorf("a pool of %d: %d to %d is a block: %v, want %v", size, lo, hi, !want, want)
+				}
+			}
+		}
+	}
+}
+
 func TestAPoolIDNamesItsKind(t *testing.T) {
 	for id, want := range map[core.PoolID]core.ResourceKind{
 		"gpu:local": core.ResourceGPU, "rocm:mi300@login-a": core.ResourceROCm, "neuron:host-a": core.ResourceNeuron,
-		"local": "", "tpu:local": "", "": "",
+		"tpu:v6e-a": core.ResourceTPU, "local": "", "xpu:local": "", "": "",
 	} {
 		if got := id.Kind(); got != want {
 			t.Errorf("%q.Kind() = %q, want %q", id, got, want)
 		}
 	}
 	for _, k := range core.ResourceKinds() {
-		if k.Contiguous() != (k == core.ResourceNeuron) {
+		if k.Contiguous() != (k == core.ResourceNeuron || k == core.ResourceTPU) {
 			t.Errorf("%s.Contiguous() = %v", k, k.Contiguous())
+		}
+		if k.Blocks() != (k == core.ResourceTPU) {
+			t.Errorf("%s.Blocks() = %v", k, k.Blocks())
 		}
 	}
 }
@@ -421,6 +493,31 @@ func TestAGPUCountIsCheckedAgainstThePoolsOfThePlacesTheJobMayRunOn(t *testing.T
 }
 
 // The refusals say the sizes the pools allow, so that a caller picks one without guessing.
+// A pool of TPU chips gives only blocks: a count that is none is refused before the job is queued,
+// where it would wait for ever, naming the counts the pool gives; a place of another kind still
+// lets the job run.
+func TestACountAPoolOfTPUChipsCannotGiveIsRefused(t *testing.T) {
+	for size := 1; size <= 8; size++ {
+		tpu := core.GPUPlace{Name: "v6e", Pool: gpuCount(t, size), Kind: core.ResourceTPU}
+		for asked := 1; asked <= 8; asked++ {
+			in := core.GPUAsk{Kind: core.JobCommand, Task: "serve", Asked: gpuCount(t, asked), NeedsKnown: true, Needs: []core.ResourceKind{core.ResourceTPU}, Where: []core.GPUPlace{tpu}}
+			err := core.CheckGPUAsk(in)
+			if fits := asked <= size && (asked == size || asked&(asked-1) == 0); (err == nil) != fits {
+				t.Errorf("a pool of %d chips, --gpus %d: %v, want refused %v", size, asked, err, !fits)
+			}
+			in.Where = append(in.Where, core.GPUPlace{Name: "pod", Pool: gpuCount(t, 8), Kind: core.ResourceGPU})
+			if err := core.CheckGPUAsk(in); err != nil {
+				t.Errorf("a pool of %d chips beside 8 GPUs, --gpus %d: %v", size, asked, err)
+			}
+		}
+	}
+	err := core.CheckGPUAsk(core.GPUAsk{Kind: core.JobCommand, Task: "serve", Asked: gpuCount(t, 3), NeedsKnown: true,
+		Needs: []core.ResourceKind{core.ResourceTPU}, Where: []core.GPUPlace{{Name: "v6e", Pool: gpuCount(t, 8), Kind: core.ResourceTPU}}})
+	if err == nil || !strings.Contains(err.Error(), "v6e has 8: 1, 2, 4, 8") {
+		t.Errorf("--gpus 3 of 8 chips: %v, want the counts 1, 2, 4, 8 named", err)
+	}
+}
+
 func TestARefusedGPUCountNamesThePlacementsAndTheirSizes(t *testing.T) {
 	in := core.GPUAsk{
 		Kind: core.JobCommand, Task: "serve", NeedsKnown: true, Needs: []core.ResourceKind{core.ResourceGPU},
