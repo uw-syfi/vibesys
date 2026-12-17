@@ -57,6 +57,10 @@ skill whole into every implement and combine brief, after the rules. It is
 `vibesys-kernels-trainium:neuron-safeguards` where the harness offers it, and
 `neuron-agentic-development/neuron-safeguards/SKILL.md` under the domain skills folder otherwise.
 
+TPU safeguards: on backend `tpu`, do the same with the checklist of the `tpu-safeguards` domain
+skill. It is `vibesys-kernels-tpu:tpu-safeguards` where the harness offers it, and
+`tpu-agent-suite/tpu-safeguards/SKILL.md` under the domain skills folder otherwise.
+
 ## Implement
 
 Add:
@@ -72,7 +76,7 @@ First step: <the smallest change to the claim that you can finish, commit and me
 Parent: <base commit, or the candidate commit you build on and its measured value>
 Measure: <you submit the measure and wait for it; you submit it and hand the wait back to me; or
   you return `ready for measurement`>
-Safeguards: <on backend trainium, the neuron-safeguards checklist, copied whole; else omit>
+Safeguards: <on backend trainium, the neuron-safeguards checklist, and on backend tpu, the tpu-safeguards checklist, copied whole; else omit>
 Evidence: <simulator-led only: the plan kind's acceptance ladder, rung by rung; you submit no
   measure and no full check; else omit>
 Device jobs: <simulator-led only: each device job you may submit, with the note it carries,
@@ -115,7 +119,7 @@ Main commit: <SHA>      Apply in this order, each as the diff from where it was 
   2. ...
 How to combine them: <which side wins a conflict; what must survive>
 Watch for: <where the parts interact>
-Safeguards: <on backend trainium, the neuron-safeguards checklist, copied whole; else omit>
+Safeguards: <on backend trainium, the neuron-safeguards checklist, and on backend tpu, the tpu-safeguards checklist, copied whole; else omit>
 Hand back: the commit, the parts you could not apply and why, the checks you ran.
 ```
 

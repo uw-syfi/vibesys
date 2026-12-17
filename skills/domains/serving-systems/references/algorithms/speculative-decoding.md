@@ -53,6 +53,7 @@ The divergence is **variable accepted length**, which is a shape change per step
 | `cuda` | Capture per `(batch bucket, k)` shape; pad up when accept is shorter |
 | `rocm` | As cuda |
 | `trainium` | Keep accepted length out of the graph shape entirely — verify at fixed width `k+1`, compute the accept prefix on device, and commit by masking into the resident cache; one compiled verify graph per `(batch bucket, k)` |
+| `tpu` | As trainium: verify at a fixed width `k+1` and commit the accepted prefix by masking, so the accepted length never becomes a shape; one compiled verify program per `(batch bucket, k)` |
 | `metal` | No capture step; the variable shape is not a problem, and the cost model differs — evaluate whether spec decoding pays at all before building it |
 
 ## See also

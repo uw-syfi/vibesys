@@ -41,6 +41,7 @@ class ComputeBackend(StrEnum):
     CUDA = "cuda"
     METAL = "metal"
     TRAINIUM = "trainium"
+    TPU = "tpu"
     ROCM = "rocm"
     CPU = "cpu"
 
@@ -245,7 +246,7 @@ def backend_provided(backend: ComputeBackend, probe: CommandProbe) -> bool:
 
     The one answer to "which backends can this host run": a backend that declares an
     unavailability reason (CUDA's) is provided when it has none, and one that declares
-    how to detect its hardware (ROCm, Trainium, Metal) when that hardware is present.
+    how to detect its hardware (ROCm, Trainium, TPU, Metal) when that hardware is present.
     CPU, which needs no hardware, is always provided. Selection among a task's declared
     backends and the preflight's check of the chosen one both read it.
     """
@@ -379,6 +380,36 @@ def _trainium_backend(  # noqa: PLR0913
     )
 
 
+# lint-waiver: LW-731502 [PLR0913]; the registry's shared construction keywords, one to one.
+# > Grouping them would only rename the keywords create_compute_backend passes every
+# > registered backend.
+def _tpu_backend(  # noqa: PLR0913
+    log_dir: Path,
+    *,
+    log: Callable[[str], None] | None,
+    image: str | None,
+    docker: DockerCli,
+    threads: Threads,
+    launcher: PipedProcessLauncher,
+    clock: Clock,
+    probe: CommandProbe,
+    events: object | None = None,
+) -> ComputeBackendImpl:
+    """The TPU backend, discovering its chips through ``probe``."""
+    del events  # TPU watches no contention; accepted so the registry call stays uniform
+    tpu = import_module("vs_sandbox.tpu_backend")
+    return tpu.TpuBackend(
+        log_dir,
+        log=log,
+        image=image,
+        docker=docker,
+        threads=threads,
+        launcher=launcher,
+        clock=clock,
+        accelerator_discovery=SystemAcceleratorDiscovery(probe=probe),
+    )
+
+
 _APPLE_CPU_BRAND = ("sysctl", "-n", "machdep.cpu.brand_string")
 """Names the CPU on macOS; Apple Silicon's brand starts with ``Apple`` (the helper's GPU query)."""
 
@@ -392,6 +423,7 @@ def _register_defaults() -> None:
     cuda = import_module("vs_sandbox.cuda_backend")
     local = import_module("vs_sandbox.local_compute_backend")
     rocm = import_module("vs_sandbox.rocm_backend")
+    tpu = import_module("vs_sandbox.tpu_backend")
     trainium = import_module("vs_sandbox.trainium_backend")
 
     register_compute_backend(
@@ -409,12 +441,17 @@ def _register_defaults() -> None:
         ComputeBackend.TRAINIUM, _trainium_backend, default_image=trainium.DEFAULT_IMAGE
     )
     register_compute_backend(ComputeBackend.ROCM, _rocm_backend, default_image=rocm.DEFAULT_IMAGE)
+    register_compute_backend(ComputeBackend.TPU, _tpu_backend, default_image=tpu.DEFAULT_IMAGE)
     register_backend_presence(ComputeBackend.METAL, _apple_silicon_present)
     register_backend_presence(
         ComputeBackend.TRAINIUM,
         lambda probe: bool(
             SystemAcceleratorDiscovery(probe=probe).discover_trainium().device_nodes
         ),
+    )
+    register_backend_presence(
+        ComputeBackend.TPU,
+        lambda probe: bool(SystemAcceleratorDiscovery(probe=probe).discover_tpu().device_nodes),
     )
     register_backend_presence(
         ComputeBackend.ROCM,

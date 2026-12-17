@@ -8,6 +8,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
+
     from vs_sim.api import CommandProbe
 
 
@@ -28,6 +30,10 @@ class AcceleratorDiscovery(Protocol):
 
     def discover_rocm(self) -> AcceleratorInventory:
         """Return the host's AMD device nodes and optional reported GPU count."""
+        ...
+
+    def discover_tpu(self) -> AcceleratorInventory:
+        """Return the host's Cloud TPU chip device nodes."""
         ...
 
 
@@ -71,6 +77,21 @@ class SystemAcceleratorDiscovery:
             reported_device_count=self._query_rocm_device_count(),
         )
 
+    def discover_tpu(self) -> AcceleratorInventory:
+        """Return TPU chip nodes in chip order: ``accel<N>``, and VFIO groups on v6e and later.
+
+        ``/dev/vfio/vfio`` is the VFIO container node every group needs, so it
+        is forwarded with them; it is not a chip and is not counted as one.
+        """
+        vfio_root = self._device_root / "vfio"
+        accel = _numbered(self._device_root.glob("accel*"), "accel")
+        groups = _numbered(vfio_root.glob("*"), "")
+        control = (str(vfio_root / "vfio"),) if groups and (vfio_root / "vfio").exists() else ()
+        chips = (*accel, *groups)
+        return AcceleratorInventory(
+            device_nodes=(*chips, *control), reported_device_count=len(chips) or None
+        )
+
     def _query_rocm_device_count(self) -> int | None:
         rocm_smi = shutil.which("rocm-smi", path=self._executable_search_path)
         if rocm_smi is None:
@@ -82,6 +103,12 @@ class SystemAcceleratorDiscovery:
             return None
         rows = [line for line in result.stdout.splitlines() if line.strip()]
         return max(len(rows) - 1, 0)
+
+
+def _numbered(paths: Iterable[Path], prefix: str) -> tuple[str, ...]:
+    """Paths named *prefix* followed by a chip number, in chip order."""
+    numbered = [p for p in paths if p.name.startswith(prefix) and p.name[len(prefix) :].isdigit()]
+    return tuple(str(p) for p in sorted(numbered, key=lambda p: int(p.name[len(prefix) :])))
 
 
 __all__ = ["AcceleratorDiscovery", "AcceleratorInventory", "SystemAcceleratorDiscovery"]

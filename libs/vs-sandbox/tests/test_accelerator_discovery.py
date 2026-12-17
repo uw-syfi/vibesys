@@ -5,6 +5,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
 
 from vs_sandbox.api import (
     AcceleratorDiscovery,
@@ -107,3 +109,59 @@ def test_rocm_utility_failures_are_nonfatal(tmp_path: Path, body: str) -> None:
     assert inventory.device_nodes == (str(tmp_path / "dev" / "kfd"),)
     expected_count = 0 if body.startswith("printf") else None
     assert inventory.reported_device_count == expected_count
+
+
+def _discovery(device_root: Path) -> SystemAcceleratorDiscovery:
+    return SystemAcceleratorDiscovery(
+        device_root=device_root, executable_search_path="", probe=SubprocessProbe()
+    )
+
+
+@settings(max_examples=40, suppress_health_check=[HealthCheck.function_scoped_fixture])
+@given(chips=st.integers(min_value=1, max_value=16), vfio=st.booleans())
+def test_tpu_lists_every_chip_in_chip_order_on_both_device_layouts(
+    tmp_path_factory: pytest.TempPathFactory, chips: int, *, vfio: bool
+) -> None:
+    # v4, v5e and v5p expose /dev/accel<N>; v6e and later expose VFIO groups
+    # /dev/vfio/<N> that need the /dev/vfio/vfio container node beside them.
+    device_root = tmp_path_factory.mktemp("dev")
+    chip_paths = [
+        device_root / "vfio" / str(index) if vfio else device_root / f"accel{index}"
+        for index in range(chips)
+    ]
+    for path in reversed(chip_paths):
+        _touch(path)
+    if vfio:
+        _touch(device_root / "vfio" / "vfio")
+    _touch(device_root / "accelerator-control")
+
+    inventory = _discovery(device_root).discover_tpu()
+
+    control = (str(device_root / "vfio" / "vfio"),) if vfio else ()
+    assert inventory == AcceleratorInventory(
+        device_nodes=(*(str(path) for path in chip_paths), *control),
+        reported_device_count=chips,
+    )
+
+
+def test_tpu_finds_nothing_on_a_host_without_chips(tmp_path: Path) -> None:
+    _touch(tmp_path / "dev" / "neuron0")
+    _touch(tmp_path / "dev" / "vfio" / "vfio")
+
+    assert _discovery(tmp_path / "dev").discover_tpu() == AcceleratorInventory()
+
+
+def test_system_and_fake_agree_on_tpu_inventory(tmp_path: Path) -> None:
+    _touch(tmp_path / "dev" / "accel1")
+    _touch(tmp_path / "dev" / "accel0")
+    expected = AcceleratorInventory(
+        device_nodes=(str(tmp_path / "dev" / "accel0"), str(tmp_path / "dev" / "accel1")),
+        reported_device_count=2,
+    )
+    implementations: tuple[AcceleratorDiscovery, ...] = (
+        _discovery(tmp_path / "dev"),
+        FakeAcceleratorDiscovery(tpu=expected),
+    )
+
+    for discovery in implementations:
+        assert discovery.discover_tpu() == expected

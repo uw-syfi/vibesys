@@ -55,6 +55,7 @@ as the positive ones.
 | Triton paged | vLLM, SGLang fallback | triton | `cuda`, `rocm` | reference impl; the portable path on CDNA |
 | vLLM custom PagedAttention | vLLM (optional path) | `$SERVE_REPOS/vllm/csrc/attention/` | `cuda` | written for v0, still used in places |
 | **N/A — resident in-place buffers** | — | plain `torch.compile` regions that mutate a preallocated cache | `trainium` | Static shapes remove the fragmentation problem; a block pool adds indirection for nothing. Use the resident in-place cache instead. |
+| Ragged paged attention (Pallas) | vLLM (TPU platform) | Pallas / Mosaic | `tpu` | One kernel over mixed prefill and decode tokens with a block table in SMEM; shapes stay bucketed, so the page table, not the tensor shape, carries each sequence's length |
 | **N/A — unified memory** | — | — | `metal` | No separate device pool to fragment; allocate per-request arrays normally. |
 | **N/A** | — | — | `cpu` | No device pool. |
 

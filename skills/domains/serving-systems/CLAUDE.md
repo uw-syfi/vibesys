@@ -21,6 +21,7 @@ skills/serving-systems/
 │       ├── cuda/              #   floor.md + hardware.md + profiler.md
 │       ├── rocm/              #   + that platform's kernel/framework notes
 │       ├── trainium/
+│       ├── tpu/
 │       ├── metal/
 │       └── cpu/
 └── README.md, OVERVIEW.md, CLAUDE.md, update-repos.sh   # repo docs

@@ -19,7 +19,7 @@ agents need.
   confinement (`WorkspaceSandbox` and its backends, `DockerSandbox`).
 - `ComputeBackendImpl.make_sandbox` constructs a command runner (a
   `DockerSandbox` also confines) for one compute stack. The public
-  registry supplies CUDA, ROCm, Trainium, Metal, and CPU implementations;
+  registry supplies CUDA, ROCm, Trainium, TPU, Metal, and CPU implementations;
   application code retains the policy for choosing among them.
 - `AcceleratorDiscovery` and the GPU contention monitor isolate host hardware
   inspection from orchestration. Their deterministic Fakes are public through

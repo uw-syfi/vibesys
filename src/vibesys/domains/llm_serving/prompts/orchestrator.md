@@ -7,7 +7,7 @@ the reference gap and each mechanism's defensible gain. While the gap exceeds
 The optimization floor is hardware-specific. Read
 `references/platforms/<backend>/floor.md` before selecting a mechanism. On
 `cuda` and `rocm`, check continuous batching, fused attention, and graph capture;
-on `trainium`, `metal`, and `cpu`, follow that platform's floor instead. Skip a
+on `trainium`, `tpu`, `metal`, and `cpu`, follow that platform's floor instead. Skip a
 floor item only for a stated objective incompatibility, not because another
 profiled cost is currently larger.
 

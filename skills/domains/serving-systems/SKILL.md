@@ -6,7 +6,7 @@ description: >-
   graph capture, speculative decoding, structured output, quantization, MoE,
   prefix caching, vision/speech/image/video serving, porting a model to
   vLLM / SGLang / TensorRT-LLM, or serving on NVIDIA, AMD ROCm,
-  Apple Silicon (MLX), or Trainium (Neuron, NKI).
+  Apple Silicon (MLX), Trainium (Neuron, NKI), or TPU (JAX, Pallas).
 ---
 
 # serving-systems
@@ -145,6 +145,8 @@ Written against NVIDIA-first upstream trees; ROCm paths exist in vLLM and SGLang
 Kernel implementation (writing CUDA / Triton / CUTLASS / HIP). For that, use the separate `agent-gpu-skills` collection.
 
 **Exception — NKI:** writing NeuronCore kernels for AWS Trainium *is* in scope here, via the bundled **`neuron-nki-*`** skills (`neuron-nki-writing`, `-docs`, `-debugging`, `-profiling`, `-profile-querying`); there is no separate Trainium kernel collection.
+
+**Exception — Pallas:** writing Pallas / Mosaic kernels for Google Cloud TPU *is* in scope here too, via the bundled **`write-tpu-kernels`** skill, with `code-reference` for upstream examples and `roofline-analysis` for the floor; read `tpu-safeguards` first.
 
 ## Reference repos
 

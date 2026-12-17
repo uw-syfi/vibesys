@@ -31,6 +31,7 @@ from vs_sandbox.api import (
     RocmBackend,
     SandboxKind,
     SandboxLifecycleHooks,
+    TpuBackend,
     TrainiumBackend,
     accelerator_unavailable,
     create_compute_backend,
@@ -151,7 +152,8 @@ class TestComputeBackendContract:
 
 
 @pytest.mark.parametrize(
-    "backend_class", [CudaBackend, RocmBackend, TrainiumBackend, LocalBackend, FakeComputeBackend]
+    "backend_class",
+    [CudaBackend, RocmBackend, TrainiumBackend, TpuBackend, LocalBackend, FakeComputeBackend],
 )
 def test_make_sandbox_promises_nothing_an_implementation_would_drop(
     backend_class: type[ComputeBackendImpl],
@@ -169,7 +171,8 @@ def test_make_sandbox_promises_nothing_an_implementation_would_drop(
 
 
 @pytest.mark.parametrize(
-    "backend_class", [CudaBackend, RocmBackend, TrainiumBackend, LocalBackend, FakeComputeBackend]
+    "backend_class",
+    [CudaBackend, RocmBackend, TrainiumBackend, TpuBackend, LocalBackend, FakeComputeBackend],
 )
 def test_every_backend_declares_ensure_accelerator_available(
     backend_class: type[ComputeBackendImpl],
