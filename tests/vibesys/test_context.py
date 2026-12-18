@@ -71,9 +71,11 @@ class _PortableStateProbe(BaseModel):
 class _RecordingBackendFactory:
     def __init__(self) -> None:
         self.calls = 0
+        self.keywords: list[dict[str, object]] = []
 
-    def __call__(self, *_args: object, **_kwargs: object) -> FakeComputeBackend:
+    def __call__(self, *_args: object, **kwargs: object) -> FakeComputeBackend:
         self.calls += 1
+        self.keywords.append(kwargs)
         return FakeComputeBackend(threads=SimThreads())
 
 
@@ -315,6 +317,27 @@ def test_direct_run_uses_one_project_root_and_canonical_state(tmp_path: Path) ->
     assert manifest.branch == f"vibesys-runs/{run_id}"
     assert _git(project, "branch", "--show-current") == manifest.branch
     assert _git(project, "status", "--porcelain") == ""
+
+
+@pytest.mark.parametrize("cap", [True, False], ids=["capped", "uncapped"])
+def test_run_builds_its_backend_with_the_operators_container_memory_cap(
+    tmp_path: Path, *, cap: bool
+) -> None:
+    # [backend].container_memory_cap reaches the compute backend, which alone decides
+    # whether its containers get --memory (#4029).
+    project = tmp_path / "queue"
+    evaluator = _write_project(project)
+    backend_factory = _RecordingBackendFactory()
+    config = Config.model_validate(
+        {"model": {"name": "gpt-5.5"}, "backend": {"container_memory_cap": cap}}
+    )
+
+    with _create_context(
+        project, evaluator=evaluator, config=config, backend_factory=backend_factory
+    ):
+        pass
+
+    assert [keywords["container_memory_cap"] for keywords in backend_factory.keywords] == [cap]
 
 
 def test_driver_skill_copies_are_not_candidate_changes(tmp_path: Path) -> None:

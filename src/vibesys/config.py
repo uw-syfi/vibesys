@@ -107,6 +107,15 @@ class BackendCfg(_Strict):
             "trainium, rocm, cpu."
         ),
     )
+    container_memory_cap: bool = Field(
+        default=True,
+        strict=True,
+        description=(
+            "Cap each Docker container below the host's memory (--memory and --memory-swap). "
+            "Set false on a host whose docker sets container memory itself and refuses "
+            "--memory. Host policy: read from the current agent.toml, also on resume."
+        ),
+    )
 
 
 class AgentRoleCfg(_Strict):

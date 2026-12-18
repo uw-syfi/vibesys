@@ -49,10 +49,10 @@ def _containers_that_reach_the_socket(root: Path, candidates: int) -> list[bool]
         log_dir: Path,
         log: object = None,
         image: str | None = None,
-        clock: object,
-        events: object | None = None,
+        **_ignored: object,
     ) -> _DaemonBackend:
-        del clock, events  # the fake backend records no timestamps and has no device to watch
+        # The fake backend ignores clock, events and container_memory_cap: it records no
+        # timestamps, has no device to watch, and starts no container a cap applies to.
         made = _DaemonBackend(
             log_dir,
             log=log,  # ty: ignore[invalid-argument-type]

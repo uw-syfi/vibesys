@@ -33,6 +33,16 @@ level = "medium"
         assert config.thinking.budget is None
         assert config.repository.owner is None
         assert config.repository.visibility == "private"
+        # Containers stay capped below the host's memory unless the operator turns it off.
+        assert config.backend.container_memory_cap is True
+
+    def test_container_memory_cap_can_be_turned_off(self, tmp_path: Path) -> None:
+        cfg_file = tmp_path / "agent.toml"
+        cfg_file.write_text(
+            '[model]\nname = "claude-sonnet-4-6"\n\n[backend]\ncontainer_memory_cap = false\n'
+        )
+        config = load_config(cfg_file)
+        assert config.backend.container_memory_cap is False
 
     def test_plugin_role_agent_models_are_parsed(self, tmp_path: Path) -> None:
         cfg_file = tmp_path / "agent.toml"
@@ -151,6 +161,15 @@ class TestLoadConfigStrict:
         cfg_file = tmp_path / "agent.toml"
         cfg_file.write_text('[model]\nname = "claude-sonnet-4-6"\n\n[backend]\nname = "tpu"\n')
         with pytest.raises(ValueError, match="tpu"):
+            load_config(cfg_file)
+
+    def test_non_boolean_container_memory_cap_rejected(self, tmp_path: Path) -> None:
+        # A quoted "false" would read as true if coerced, and keep a cap the host refuses.
+        cfg_file = tmp_path / "agent.toml"
+        cfg_file.write_text(
+            '[model]\nname = "claude-sonnet-4-6"\n\n[backend]\ncontainer_memory_cap = "false"\n'
+        )
+        with pytest.raises(ValueError, match="container_memory_cap"):
             load_config(cfg_file)
 
     def test_removed_cli_model_key_rejected(self, tmp_path: Path) -> None:

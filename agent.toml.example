@@ -74,3 +74,8 @@ visibility = "private"  # private, public, or internal
 # value.
 #
 # name = "cuda"
+#
+# Each Docker container is capped below the host's memory (--memory and
+# --memory-swap), so a runaway process dies in its container, not the host. Set
+# false on a host whose docker sets container memory itself and refuses --memory.
+# container_memory_cap = true

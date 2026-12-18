@@ -291,6 +291,7 @@ def create_compute_backend(  # noqa: PLR0913  # lint-waiver: LW-731406 [PLR0913]
     clock: Clock,
     probe: CommandProbe,
     events: object | None = None,
+    container_memory_cap: bool = True,
 ) -> ComputeBackendImpl:
     """Construct the registered implementation for one compute stack.
 
@@ -301,6 +302,9 @@ def create_compute_backend(  # noqa: PLR0913  # lint-waiver: LW-731406 [PLR0913]
     ``events`` is a backend-specific contention-events seam (only the CUDA
     backend reads it today); every registered factory accepts and may ignore
     it so this call stays uniform across backends.
+    ``container_memory_cap`` caps each Docker container below the host's memory
+    (the default); ``False`` starts containers uncapped, for a host whose ``docker``
+    sets container memory itself and refuses ``--memory``.
     """
     _ensure_defaults()
     if backend not in _REGISTRY:
@@ -316,6 +320,7 @@ def create_compute_backend(  # noqa: PLR0913  # lint-waiver: LW-731406 [PLR0913]
         clock=clock,
         probe=probe,
         events=events,
+        container_memory_cap=container_memory_cap,
     )
 
 
@@ -333,6 +338,7 @@ def _rocm_backend(  # noqa: PLR0913
     clock: Clock,
     probe: CommandProbe,
     events: object | None = None,
+    container_memory_cap: bool = True,
 ) -> ComputeBackendImpl:
     """The ROCm backend, discovering its GPUs through ``probe``."""
     del events  # ROCm watches no contention; accepted so the registry call stays uniform
@@ -346,6 +352,7 @@ def _rocm_backend(  # noqa: PLR0913
         launcher=launcher,
         clock=clock,
         accelerator_discovery=SystemAcceleratorDiscovery(probe=probe),
+        container_memory_cap=container_memory_cap,
     )
 
 
@@ -363,6 +370,7 @@ def _trainium_backend(  # noqa: PLR0913
     clock: Clock,
     probe: CommandProbe,
     events: object | None = None,
+    container_memory_cap: bool = True,
 ) -> ComputeBackendImpl:
     """The Trainium backend, discovering its devices through ``probe``."""
     del events  # Trainium watches no contention; accepted so the registry call stays uniform
@@ -376,6 +384,7 @@ def _trainium_backend(  # noqa: PLR0913
         launcher=launcher,
         clock=clock,
         accelerator_discovery=SystemAcceleratorDiscovery(probe=probe),
+        container_memory_cap=container_memory_cap,
     )
 
 

@@ -54,9 +54,13 @@ def test_a_container_never_gets_the_whole_host_and_never_less_than_half(total: i
 
 
 def _started_run(
-    tmp_path: Path, backend: ComputeBackend, memory_total: int | None
-) -> tuple[str, ...]:
-    """The ``docker run`` argv of one Docker sandbox ``backend`` starts on a fake host."""
+    tmp_path: Path, backend: ComputeBackend, memory_total: int | None, *, cap: bool = True
+) -> tuple[tuple[str, ...], list[tuple[str, ...]]]:
+    """The ``docker run`` argv of one Docker sandbox ``backend`` starts, and every call made.
+
+    The host reports ``memory_total`` bytes of memory (``None``: it reports none), and the
+    backend caps its containers when ``cap`` is set.
+    """
     engine = FakeDockerEngine(
         tmp_path / "engine",
         agent_ids=(os.getuid(), os.getgid()),
@@ -72,6 +76,7 @@ def _started_run(
         launcher=FakePipedProcessLauncher(),
         clock=ManualClock(),
         probe=ScriptedProbe(lambda _argv: None),
+        container_memory_cap=cap,
     )
     workspace = tmp_path / "workspace"
     workspace.mkdir()
@@ -89,7 +94,7 @@ def _started_run(
     sandbox.stop()
     runs = [call for call in engine.calls if call[1] == "run"]
     assert len(runs) == 1
-    return runs[0]
+    return runs[0], list(engine.calls)
 
 
 def _flag(argv: tuple[str, ...], flag: str) -> list[str]:
@@ -101,7 +106,7 @@ def _flag(argv: tuple[str, ...], flag: str) -> list[str]:
 def test_every_backend_caps_its_containers_below_the_hosts_memory(
     tmp_path: Path, backend: ComputeBackend, total: int
 ) -> None:
-    run = _started_run(tmp_path, backend, total)
+    run, _calls = _started_run(tmp_path, backend, total)
 
     limit = str(container_memory_limit(total))
     assert _flag(run, "--memory") == [limit]
@@ -114,7 +119,22 @@ def test_every_backend_caps_its_containers_below_the_hosts_memory(
 def test_a_host_that_does_not_report_its_memory_starts_containers_uncapped(
     tmp_path: Path, backend: ComputeBackend
 ) -> None:
-    run = _started_run(tmp_path, backend, None)
+    run, _calls = _started_run(tmp_path, backend, None)
 
     assert "--memory" not in run
     assert "--memory-swap" not in run
+
+
+@pytest.mark.parametrize("backend", _DOCKER_BACKENDS, ids=str)
+@pytest.mark.parametrize("total", [None, 16 * _GIB, 2048 * _GIB], ids=["unreported", "16G", "2T"])
+def test_a_host_that_caps_memory_itself_starts_every_container_uncapped(
+    tmp_path: Path, backend: ComputeBackend, total: int | None
+) -> None:
+    # A site docker wrapper that sets each container's memory limit refuses a run that
+    # passes --memory (#4029). With the cap off, no backend passes it, whatever the host
+    # reports, and none asks the host for its memory.
+    run, calls = _started_run(tmp_path, backend, total, cap=False)
+
+    assert "--memory" not in run
+    assert "--memory-swap" not in run
+    assert [call for call in calls if call[1] == "info"] == []

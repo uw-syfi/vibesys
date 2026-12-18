@@ -22,8 +22,6 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
-    from vs_sim.api import Clock
-
 
 def fake_docker_environment(docker: FakeDockerEngine | None = None) -> RunEnvironmentSpec:
     """Return a Docker environment spec whose host effects are in-memory fakes."""
@@ -47,14 +45,14 @@ def host_container_backend(
     log_dir: Path,
     log: Callable[[str], None] | None = None,
     image: str | None = None,
-    clock: Clock,
-    events: object | None = None,
+    **_ignored: object,
 ) -> HostExecutedContainerBackend:
     """Build the ``backend_factory`` product: a CPU backend with host-executing containers.
 
     Its commands run as real host processes, so it takes the real launcher and threads.
+    It ignores clock, events and container_memory_cap: it records no timestamps, has no
+    device to watch, and its containers are host processes no memory cap applies to.
     """
-    del clock, events  # the fake backend records no timestamps and has no device to watch
     return HostExecutedContainerBackend(
         log_dir,
         log=log,

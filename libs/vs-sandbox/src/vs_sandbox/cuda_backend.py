@@ -79,6 +79,7 @@ class CudaBackend:
         probe: CommandProbe,
         clock: Clock,
         events: GpuContentionEvents | None = None,
+        container_memory_cap: bool = True,
     ) -> None:
         """Configure CUDA execution with its log directory, image override and GPU telemetry.
 
@@ -90,7 +91,7 @@ class CudaBackend:
         self._threads = threads
         self._launcher = launcher
         self._docker = docker
-        self._memory = ContainerMemoryCap(docker)
+        self._memory = ContainerMemoryCap(docker, enabled=container_memory_cap)
         self._events = events
         self.log_dir = Path(log_dir)
         self._lprint = log or print
