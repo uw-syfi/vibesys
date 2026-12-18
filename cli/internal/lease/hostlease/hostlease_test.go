@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"syscall"
@@ -37,13 +38,23 @@ func world(t leasetest.TB) leasetest.World {
 	}
 }
 
+// needsLinux skips a test off Linux: the lease script needs util-linux flock(1), GNU stat and the proc file system.
+func needsLinux(t *testing.T) {
+	t.Helper()
+	if runtime.GOOS != "linux" {
+		t.Skip("the lease script needs util-linux flock(1), GNU stat and the proc file system, as a Linux machine has")
+	}
+}
+
 func TestTheLeasesOfAHostKeepTheContract(t *testing.T) {
+	needsLinux(t)
 	leasetest.Run(t, leasetest.Contract{New: world, Seeds: 5})
 }
 
 // TestTheMachineAndItsGuestsShareLeases has a daemon of the machine and one that reaches it over a
 // shell take turns at one lease, as two users' daemons would.
 func TestTheMachineAndItsGuestsShareLeases(t *testing.T) {
+	needsLinux(t)
 	dir := filepath.Join(t.TempDir(), "leases")
 	local := locallease.Dir{Path: dir}
 	guest := hostlease.Host{Shell: remote.Local{}, Dir: dir}
@@ -73,6 +84,7 @@ func TestTheMachineAndItsGuestsShareLeases(t *testing.T) {
 }
 
 func TestALinkIsNeverWrittenThrough(t *testing.T) {
+	needsLinux(t)
 	dir := filepath.Join(t.TempDir(), "leases")
 	if err := os.MkdirAll(dir, 0o777); err != nil {
 		t.Fatal(err)
@@ -108,6 +120,7 @@ func fsType(t *testing.T, path string) uint32 {
 // parent that is sticky, writable by everyone and on local disk, and none on a file system of the
 // network types.
 func TestTheHostFindsItsLeasesAsItsDaemonsDo(t *testing.T) {
+	needsLinux(t)
 	root := t.TempDir()
 	missing, private, shared := filepath.Join(root, "missing"), filepath.Join(root, "private"), filepath.Join(root, "shared")
 	for p, mode := range map[string]os.FileMode{private: 0o755, shared: os.ModeSticky | 0o777} {
@@ -139,6 +152,7 @@ func TestTheHostFindsItsLeasesAsItsDaemonsDo(t *testing.T) {
 
 // The machine's daemons and its guests over ssh find the same directory of leases on this machine.
 func TestThisMachineAndItsGuestsFindTheSameLeases(t *testing.T) {
+	needsLinux(t)
 	path, err := runtimedir.ResolveLeases(runtimedir.System())
 	if err != nil {
 		t.Fatal(err)

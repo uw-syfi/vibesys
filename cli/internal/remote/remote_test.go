@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -77,14 +78,17 @@ func TestSSHPutsItsOptionsBeforeTheHostAndTheCommandAfterIt(t *testing.T) {
 // A file of the machine's /proc is read whole, and anything that is not one name in it is refused.
 func TestProcFSReadsAFileOfProc(t *testing.T) {
 	p := remote.ProcFS{Shell: remote.Local{}, Timers: clock.System{}, Timeout: time.Minute}
-	data, err := fs.ReadFile(p, "loadavg")
-	if err != nil || len(strings.Fields(string(data))) < 3 {
-		t.Errorf("loadavg %q, %v", data, err)
-	}
 	for _, name := range []string{"../etc/passwd", "self/status", ""} {
 		if _, err := p.Open(name); err == nil {
 			t.Errorf("opened %q", name)
 		}
+	}
+	if runtime.GOOS != "linux" {
+		t.Skip("reading the proc file system needs Linux")
+	}
+	data, err := fs.ReadFile(p, "loadavg")
+	if err != nil || len(strings.Fields(string(data))) < 3 {
+		t.Errorf("loadavg %q, %v", data, err)
 	}
 }
 
