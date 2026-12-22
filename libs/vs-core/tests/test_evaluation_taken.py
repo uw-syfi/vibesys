@@ -8,7 +8,8 @@ generation's, another revision's, an official or an untrusted record.
 
 from __future__ import annotations
 
-from hypothesis import given
+import pytest
+from hypothesis import example, given
 from hypothesis import strategies as st
 
 import vs_core.api as core
@@ -56,7 +57,12 @@ FOREIGN = {
 }
 
 
-def offered(measurements: tuple[core.EvidenceRef, ...]) -> tuple[str, ...]:
+def offered(
+    measurements: tuple[core.EvidenceRef, ...],
+    *,
+    checkpoint_inputs: tuple[tuple[core.AttemptRef, core.RevisionRef, str], ...] = (),
+    evaluation_inputs: tuple[tuple[core.RequestId, str], ...] = (),
+) -> tuple[str, ...]:
     """The evidence IDs a flow is offered by ``taken`` for the attempt and revision under test."""
 
     async def review(ctx: core.Flow, _config: Config) -> None:
@@ -65,7 +71,13 @@ def offered(measurements: tuple[core.EvidenceRef, ...]) -> tuple[str, ...]:
             found = ctx.evaluation.taken(workspace, CANDIDATE)
             ctx.publish(Seen(ids=tuple(item.evidence_id.root for item in found)))
 
-    view = FakeView(changes={"measurements": measurements})
+    view = FakeView(
+        changes={
+            "measurements": measurements,
+            "checkpoint_inputs": checkpoint_inputs,
+            "evaluation_inputs": evaluation_inputs,
+        }
+    )
     run = start(review, view=view)
     run.open_workspace(run.expect(core.StartAttempt))
     seen = run.published(Seen)
@@ -129,3 +141,44 @@ def test_the_last_evaluated_revision_is_where_this_attempts_newest_conclusive_ev
 
 def test_a_workspace_nobody_evaluated_has_no_last_evaluated_revision() -> None:
     assert last_evaluated(()) is None
+
+
+@pytest.mark.regression
+@example(
+    checkpoint_digest="sha256:same-tree",
+    eval_digest="sha256:same-tree",
+    other_digest="sha256:different-tree",
+)
+@given(
+    checkpoint_digest=st.text(alphabet="abcdef0123456789:", min_size=4, max_size=24),
+    eval_digest=st.text(alphabet="abcdef0123456789:", min_size=4, max_size=24),
+    other_digest=st.text(alphabet="abcdef0123456789:", min_size=4, max_size=24),
+)
+def test_taken_matches_other_commit_only_when_measured_input_matches(
+    checkpoint_digest: str, eval_digest: str, other_digest: str
+) -> None:
+    """Issue #4036: agent-evaluation snapshot and turn checkpoint differ in commit but share measured_input."""
+    attempt_ref = core.AttemptRef(attempt_id=ATTEMPT, generation=GENERATION)
+    same_content = record("agent-eval", 1, candidate=OTHER)
+    different_content = record("stale-eval", 2, candidate=OTHER)
+    foreign_attempt = record(
+        "other-attempt",
+        3,
+        candidate=OTHER,
+        scope=core.Scope(owner=core.AttemptId(root="other-at"), generation=0),
+    )
+    found = offered(
+        (same_content, different_content, foreign_attempt),
+        checkpoint_inputs=((attempt_ref, CANDIDATE, checkpoint_digest),),
+        evaluation_inputs=(
+            (same_content.source_request, eval_digest),
+            (different_content.source_request, other_digest),
+            (foreign_attempt.source_request, checkpoint_digest),
+        ),
+    )
+    expected: list[str] = []
+    if eval_digest == checkpoint_digest:
+        expected.append("agent-eval")
+    if other_digest == checkpoint_digest:
+        expected.append("stale-eval")
+    assert found == tuple(expected)

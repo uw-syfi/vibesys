@@ -268,9 +268,7 @@ class Evaluation:
 
     def taken(self, workspace: Workspace, revision: RevisionRef) -> tuple[EvidenceRef, ...]:
         """The trusted evaluations the workspace's agents took of ``revision`` themselves."""
-        return self._kit.read(
-            lambda view: _taken(view.measurements, workspace.ref, revision), _REFS
-        )
+        return self._kit.read(lambda view: _taken(view, workspace.ref, revision), _REFS)
 
     def last_evaluated(self, workspace: Workspace) -> RevisionRef | None:
         """The revision of the workspace's newest conclusive trusted evaluation, if any.
@@ -299,11 +297,34 @@ def _attempt_evaluations(
     return tuple(sorted(held, key=lambda item: item.observation_sequence))
 
 
-def _taken(
-    measurements: tuple[EvidenceRef, ...], attempt: AttemptRef, revision: RevisionRef
-) -> tuple[EvidenceRef, ...]:
+def _taken(view: RunView, attempt: AttemptRef, revision: RevisionRef) -> tuple[EvidenceRef, ...]:
+    attempt_evidence = _attempt_evaluations(view.measurements, attempt)
+    evaluation_inputs = dict(view.evaluation_inputs)
+    revision_input = next(
+        (
+            digest
+            for cp_attempt, cp_revision, digest in view.checkpoint_inputs
+            if cp_attempt == attempt and cp_revision == revision
+        ),
+        None,
+    )
+    if revision_input is None:
+        revision_input = next(
+            (
+                evaluation_inputs[item.source_request]
+                for item in attempt_evidence
+                if item.candidate == revision and item.source_request in evaluation_inputs
+            ),
+            None,
+        )
     return tuple(
-        item for item in _attempt_evaluations(measurements, attempt) if item.candidate == revision
+        item
+        for item in attempt_evidence
+        if item.candidate == revision
+        or (
+            revision_input is not None
+            and evaluation_inputs.get(item.source_request) == revision_input
+        )
     )
 
 
