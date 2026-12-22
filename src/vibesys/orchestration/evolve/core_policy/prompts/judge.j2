@@ -28,6 +28,13 @@ benchmark sanity step completes without modifying evaluator-owned files.
 Review and test the candidate as-is. Do not modify candidate or evaluator files.
 The candidate must obey the input bundle's documented contract, and evaluator-
 owned code must remain unmodified.
+{% if agent_evaluation %}
+
+If trusted evaluation results are already listed above, use them without resubmitting. If
+none is listed and you cannot obtain a trusted evaluation because `submit_evaluation` times
+out or the evaluation service is unavailable, do not fail the candidate for the missing
+measurement: the framework's trusted gates measure every candidate that passes review.
+{% endif %}
 
 Commands suffixed with `--help` are informational flag-discovery probes. Ignore
 their exit status; only the actual accuracy and benchmark executions are gates.

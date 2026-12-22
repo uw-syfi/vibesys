@@ -172,3 +172,14 @@ def test_the_evaluation_tool_is_explained_when_the_run_offers_it() -> None:
     assert "submit_evaluation" not in _render(
         PromptTemplate.MUTATE, context, agent_evaluation=False
     )
+
+
+def test_the_judge_does_not_fail_when_evaluation_service_is_unavailable() -> None:
+    context = JudgePrompt(
+        candidate=RevisionRef(revision_id=RevisionId(root="b2"), digest="git-commit:b2")
+    )
+    enabled = _render(PromptTemplate.JUDGE, context, agent_evaluation=True)
+    assert "submit_evaluation" in enabled
+    assert "do not fail the candidate for the missing" in enabled
+    disabled = _render(PromptTemplate.JUDGE, context, agent_evaluation=False)
+    assert "submit_evaluation" not in disabled

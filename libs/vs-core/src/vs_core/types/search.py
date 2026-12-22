@@ -279,6 +279,10 @@ class RunView(Value):
     comparisons: tuple[StatedComparison, ...] = ()
     """Every candidate input's comparison with its base as it stands now, and whether it is
     still settling; one per scope, candidate input and base input."""
+    checkpoint_inputs: tuple[tuple[AttemptRef, RevisionRef, str], ...] = ()
+    """Measured-input digests known for attempt checkpoints, as ``(attempt, revision, digest)``."""
+    evaluation_inputs: tuple[tuple[RequestId, str], ...] = ()
+    """Measured-input digests known for submitted evaluations, as ``(request_id, digest)``."""
 
 
 class DiscardReason(StrEnum):
