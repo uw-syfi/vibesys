@@ -27,6 +27,7 @@ class _RecordingSandbox:
     result: CommandResult
     commands: list[str] = field(default_factory=list)
     saved_symlink_commands: list[str] | None = None
+    root_commands: list[str] = field(default_factory=list)
 
     @property
     def id(self) -> str:
@@ -44,6 +45,14 @@ class _RecordingSandbox:
         assert cancel is None
         assert output is DISCARD
         self.commands.append(command)
+        return self.result
+
+    def execute_as_root(
+        self, command: str, *, timeout: int | None = None, output: OutputSink
+    ) -> CommandResult:
+        assert timeout is None
+        assert output is DISCARD
+        self.root_commands.append(command)
         return self.result
 
     def save_symlink_commands(self, commands: list[str]) -> None:
@@ -66,6 +75,28 @@ def test_lifecycle_hook_rejects_failed_setup() -> None:
     hooks = symlink_lifecycle_hooks([("/workspace/model", "/mount/model")])
 
     with pytest.raises(RuntimeError, match="permission denied"):
+        hooks[0].before_ready(BeforeReadyContext(sandbox=sandbox, output=DISCARD))
+
+    assert sandbox.saved_symlink_commands is None
+
+
+def test_lifecycle_hook_creates_root_links_as_root_and_records_them() -> None:
+    sandbox = _RecordingSandbox(CommandResult(output="", exit_code=0))
+    hooks = symlink_lifecycle_hooks([], root_symlinks=[("/model link", "/workspace/model target")])
+
+    hooks[0].before_ready(BeforeReadyContext(sandbox=sandbox, output=DISCARD))
+
+    command = "ln -sfnT '/workspace/model target' '/model link'"
+    assert sandbox.commands == []
+    assert sandbox.root_commands == [command]
+    assert sandbox.saved_symlink_commands == [command]
+
+
+def test_lifecycle_hook_rejects_a_failed_root_link() -> None:
+    sandbox = _RecordingSandbox(CommandResult(output="cannot overwrite directory", exit_code=1))
+    hooks = symlink_lifecycle_hooks([], root_symlinks=[("/model", "/mount/model")])
+
+    with pytest.raises(RuntimeError, match="cannot overwrite directory"):
         hooks[0].before_ready(BeforeReadyContext(sandbox=sandbox, output=DISCARD))
 
     assert sandbox.saved_symlink_commands is None
