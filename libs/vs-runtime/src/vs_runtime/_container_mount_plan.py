@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
 from vs_agent.api import CONTAINER_FRAMEWORK_ROOT, AgentBackend, auth_bind_mounts
@@ -85,14 +85,16 @@ def git_metadata_mounts(workspace: Path) -> GitMetadataMounts:
 class ContainerMountPlan:
     """What a container mounts for one workspace, and the Git fact those mounts imply.
 
-    ``resources`` are the host resources the sandbox enforces, ``symlinks`` the setup
-    symlinks a lifecycle hook creates once the container is up, and ``git`` the Git
-    metadata binding ``resources`` includes. Reading ``agent_git_writable`` here, rather
+    ``resources`` are the host resources the sandbox enforces, ``symlinks`` and
+    ``root_symlinks`` the setup symlinks a lifecycle hook creates once the container is
+    up (the latter lie outside the workspace, where only root can write), and ``git``
+    the Git metadata binding ``resources`` includes. Reading ``agent_git_writable`` here, rather
     than recomputing it, keeps the fact an agent is told equal to what it was mounted.
     """
 
     resources: list[HostResource]
     symlinks: list[tuple[str, str]]
+    root_symlinks: list[tuple[str, str]]
     git: GitMetadataMounts
 
     @property
@@ -149,6 +151,7 @@ def container_mount_plan(
     """
     bind_mounts: list[tuple[str, str, bool]] = []
     symlinks: list[tuple[str, str]] = []
+    root_symlinks: list[tuple[str, str]] = []
     ref_dir = request.ref_dir
     root = sandbox_workspace_root(request, same_path=same_path)
 
@@ -190,7 +193,9 @@ def container_mount_plan(
             mount_name = mount.container_path.strip("/").replace("/", "_") or "environment_mount"
             ancestor_mount = f"{root}/_mounts/{mount_name}"
             bind_mounts.append((str(host_path), ancestor_mount, mount.read_only))
-            symlinks.append((mount.container_path, f"{ancestor_mount}/{rel}"))
+            in_workspace = PurePosixPath(mount.container_path).is_relative_to(root)
+            links = symlinks if in_workspace else root_symlinks
+            links.append((mount.container_path, f"{ancestor_mount}/{rel}"))
 
     if request.profiler_support_path and request.profiler_support_name:
         bind_mounts.append(
@@ -247,7 +252,7 @@ def container_mount_plan(
             )
         )
 
-    return ContainerMountPlan(resources, symlinks, git)
+    return ContainerMountPlan(resources, symlinks, root_symlinks, git)
 
 
 def sandbox_workspace_root(request: RunEnvironmentRequest, *, same_path: bool = False) -> str:

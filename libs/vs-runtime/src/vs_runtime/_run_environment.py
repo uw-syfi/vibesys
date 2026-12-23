@@ -1130,7 +1130,6 @@ class DockerEnvironment(NoCaptureRecovery):
                 clock=request.clock,
             )
         plan = container_mount_plan(request, same_path=extras.same_path_workspace)
-        docker_symlinks = plan.symlinks
         resources = [*plan.resources, *extras.resources]
         resources += list(
             prepare_docker_evaluator_resources(
@@ -1162,7 +1161,7 @@ class DockerEnvironment(NoCaptureRecovery):
         cli_provider_env.update(extras.env)
         cli_provider_env.update(_step_mark(request))
         resources = deduplicate_host_resources(resources)
-        lifecycle_hooks = symlink_lifecycle_hooks(docker_symlinks)
+        lifecycle_hooks = symlink_lifecycle_hooks(plan.symlinks, root_symlinks=plan.root_symlinks)
 
         sandbox = request.backend.make_sandbox(
             SandboxKind.DOCKER,
@@ -1420,7 +1419,7 @@ class ModalEnvironment(RefusesDockerInDocker, _NoopWorkspaceRecovery):
         )
 
         plan = container_mount_plan(request)
-        resources, docker_symlinks = plan.resources, plan.symlinks
+        resources = plan.resources
         cli_provider_env, auth_files = _cli_provider_env_and_auth_files(request)
         for name, value in agent_tool_cache_env().items():
             cli_provider_env.setdefault(name, value)
@@ -1461,7 +1460,7 @@ class ModalEnvironment(RefusesDockerInDocker, _NoopWorkspaceRecovery):
             )
 
         resources = deduplicate_host_resources(resources)
-        lifecycle_hooks = symlink_lifecycle_hooks(docker_symlinks)
+        lifecycle_hooks = symlink_lifecycle_hooks(plan.symlinks, root_symlinks=plan.root_symlinks)
 
         sandbox = request.backend.make_sandbox(
             SandboxKind.DOCKER,

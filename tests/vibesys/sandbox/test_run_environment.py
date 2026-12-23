@@ -998,6 +998,44 @@ def test_a_container_mount_plan_reports_git_writable_exactly_when_it_mounts_git_
     assert plan.agent_git_writable is not read_only
 
 
+def test_a_docker_run_links_cache_layout_weights_outside_the_workspace_as_root(
+    tmp_path: Path, fake_agent_image: list[dict[str, Any]]
+) -> None:
+    """A Hugging Face cache snapshot needs ``/model`` linked, which only root may create.
+
+    A link inside the workspace is on the host's bind mount, so the agent user makes it.
+    """
+    del fake_agent_image
+    repository = tmp_path / "hub" / "models--org--name"
+    snapshot = repository / "snapshots" / "rev"
+    snapshot.mkdir(parents=True)
+    (repository / "blobs").mkdir()
+    (repository / "blobs" / "digest").write_text("weights", encoding="utf-8")
+    (snapshot / "model.bin").symlink_to("../../blobs/digest")
+    reference = tmp_path / "workspace" / "reference"
+    reference.mkdir(parents=True)
+    (reference / "weights").symlink_to(snapshot)
+    backend = FakeBackend()
+    backend.sandbox.execute.return_value = CommandResult(exit_code=0, output="")
+    backend.sandbox.execute_as_root.return_value = CommandResult(exit_code=0, output="")
+    request = _request(
+        tmp_path,
+        backend,
+        ref_dir=reference,
+        environment_bind_mounts=(EnvironmentBindMount(snapshot, "/model", read_only=True),),
+    )
+
+    _open(build_run_environment(RunEnvironmentSpec("docker")), request)
+    SandboxLifecycle(backend.calls[0][1]["lifecycle_hooks"]).before_ready(backend.sandbox)
+
+    assert [call.args[0] for call in backend.sandbox.execute_as_root.call_args_list] == [
+        "ln -sfnT /workspace/_mounts/model/snapshots/rev /model"
+    ]
+    assert [call.args[0] for call in backend.sandbox.execute.call_args_list] == [
+        "ln -sfn /workspace/_mounts/weights/snapshots/rev /workspace/reference/weights"
+    ]
+
+
 @pytest.mark.parametrize("layout", list(_RootLayout))
 def test_a_host_run_reports_the_git_writability_of_the_root_it_writes_in(
     tmp_path: Path, layout: _RootLayout

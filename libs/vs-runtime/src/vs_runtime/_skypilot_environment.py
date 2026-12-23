@@ -286,7 +286,7 @@ class SkyPilotEnvironment(RefusesDockerInDocker, DockerEnvironment):
             )
 
             plan = container_mount_plan(request)
-            resources, docker_symlinks = plan.resources, plan.symlinks
+            resources = plan.resources
             cli_provider_env, auth_files = _cli_provider_env_and_auth_files(request)
             for name, value in agent_tool_cache_env().items():
                 cli_provider_env.setdefault(name, value)
@@ -317,7 +317,9 @@ class SkyPilotEnvironment(RefusesDockerInDocker, DockerEnvironment):
                 resources=deduplicate_host_resources(resources),
                 extra_env=cli_provider_env,
                 auth_files=auth_files,
-                lifecycle_hooks=symlink_lifecycle_hooks(docker_symlinks),
+                lifecycle_hooks=symlink_lifecycle_hooks(
+                    plan.symlinks, root_symlinks=plan.root_symlinks
+                ),
                 container_image=container_image,
                 attach_accelerator=False,
                 run_id=request.run_id,
